@@ -1,6 +1,7 @@
 let chatName = 'King';
 let historicoIA = [];
 let versaoConversa = 0;
+let currentMode = 'online';
 const API_CHAT_URL ='/api/chat';
 
 function showSection(sectionId) {
@@ -25,6 +26,45 @@ function voltarMenu() {
 
 function voltarCapacidades() {
   showSection('capacidadesMenu');
+}
+
+function atualizarModo(modo) {
+  currentMode = modo;
+  const offline = modo === 'offline';
+  const appShell = document.getElementById('appShell');
+  const botaoOffline = document.getElementById('offlineModeButton');
+  const estadoOffline = document.getElementById('offlineStatus');
+  const avisoOffline = document.getElementById('offlineNotice');
+  const tituloFerramentas = document.getElementById('toolWorkspaceTitle');
+  const descricaoFerramentas = document.getElementById('toolWorkspaceDescription');
+  const botaoRegresso = document.getElementById('backToChat');
+
+  appShell?.classList.toggle('offline-mode', offline);
+  botaoOffline?.setAttribute('aria-pressed', String(offline));
+  estadoOffline?.classList.toggle('hidden', !offline);
+  avisoOffline?.classList.toggle('hidden', !offline);
+  if (tituloFerramentas) {
+    tituloFerramentas.textContent = offline ? 'Ferramentas Offline do King' : 'Capacidades do King';
+  }
+  if (descricaoFerramentas) {
+    descricaoFerramentas.textContent = offline
+      ? 'Recursos locais recuperados da versão antiga do King.'
+      : 'Recursos para te ajudar a aprender e crescer.';
+  }
+  if (botaoRegresso) {
+    botaoRegresso.textContent = offline ? 'Voltar ao Modo Online' : 'Voltar à conversa';
+  }
+}
+
+function entrarModoOffline() {
+  atualizarModo('offline');
+  showSection('mainMenu');
+}
+
+function voltarModoOnline() {
+  atualizarModo('online');
+  document.getElementById('toolWorkspace')?.classList.add('hidden');
+  document.getElementById('chatView')?.classList.remove('hidden');
 }
 
 function showHorarios() {
@@ -109,6 +149,7 @@ function mostrarIndicadorEspera(resposta) {
   }
 
   indicador.append(texto, pontos);
+  resposta.setAttribute('aria-busy', 'true');
   resposta.replaceChildren(indicador);
 }
 
@@ -151,6 +192,12 @@ function acrescentarTextoSimples(elemento, texto) {
 }
 
 function acrescentarTextoFormatado(elemento, texto) {
+  if (/<\/?(?:p|br|strong|b|em|i|ul|ol|li|code|pre|h2|h3|blockquote)\b/i.test(texto)) {
+    const documento = new DOMParser().parseFromString(texto, 'text/html');
+    acrescentarHtmlSeguro(elemento, documento.body);
+    return;
+  }
+
   const partesCodigo = /```([^\n`]*)\n([\s\S]*?)```/g;
   let inicio = 0;
   let correspondencia;
@@ -166,6 +213,35 @@ function acrescentarTextoFormatado(elemento, texto) {
   }
 
   acrescentarTextoSimples(elemento, texto.slice(inicio));
+}
+
+function acrescentarHtmlSeguro(destino, origem) {
+  const elementosPermitidos = new Set([
+    'P', 'BR', 'STRONG', 'B', 'EM', 'I', 'UL', 'OL', 'LI',
+    'CODE', 'PRE', 'H2', 'H3', 'BLOCKQUOTE'
+  ]);
+  const elementosDescartados = new Set([
+    'SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'SVG', 'MATH'
+  ]);
+
+  origem.childNodes.forEach((no) => {
+    if (no.nodeType === Node.TEXT_NODE) {
+      destino.append(document.createTextNode(no.textContent));
+      return;
+    }
+    if (no.nodeType !== Node.ELEMENT_NODE || elementosDescartados.has(no.tagName)) {
+      return;
+    }
+
+    if (!elementosPermitidos.has(no.tagName)) {
+      acrescentarHtmlSeguro(destino, no);
+      return;
+    }
+
+    const elemento = document.createElement(no.tagName.toLowerCase());
+    acrescentarHtmlSeguro(elemento, no);
+    destino.append(elemento);
+  });
 }
 
 function acrescentarAcoes(corpo, resposta) {
@@ -268,7 +344,10 @@ async function responderIA() {
       throw new Error('O servidor devolveu uma resposta vazia.');
     }
 
+    mensagemKing.texto.replaceChildren();
+    mensagemKing.texto.removeAttribute('aria-busy');
     acrescentarTextoFormatado(mensagemKing.texto, dados.answer);
+    mensagemKing.texto.classList.add('response-arrived');
     acrescentarAcoes(mensagemKing.corpo, dados.answer);
     historicoIA = [
       ...mensagens,
@@ -282,6 +361,8 @@ async function responderIA() {
       ? 'Não foi possível contactar a API King. Confirme que o servidor está em execução e tente novamente.'
       : erro.message || 'Ocorreu um erro ao enviar a pergunta.';
     mensagemKing.mensagem.classList.add('message-error');
+    mensagemKing.texto.removeAttribute('aria-busy');
+    mensagemKing.texto.classList.add('response-arrived');
     mensagemKing.texto.textContent = mensagem;
   } finally {
     if (botao && versaoAtual === versaoConversa) {
@@ -403,9 +484,21 @@ document.addEventListener('DOMContentLoaded', () => {
     showCapacidades();
     fecharMenu();
   });
+  document.getElementById('offlineModeButton')?.addEventListener('click', () => {
+    if (currentMode === 'offline') {
+      voltarModoOnline();
+    } else {
+      entrarModoOffline();
+    }
+    fecharMenu();
+  });
   document.getElementById('backToChat')?.addEventListener('click', () => {
-    document.getElementById('toolWorkspace')?.classList.add('hidden');
-    document.getElementById('chatView')?.classList.remove('hidden');
+    if (currentMode === 'offline') {
+      voltarModoOnline();
+    } else {
+      document.getElementById('toolWorkspace')?.classList.add('hidden');
+      document.getElementById('chatView')?.classList.remove('hidden');
+    }
   });
 
   const alternarTema = document.getElementById('themeToggle');

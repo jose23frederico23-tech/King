@@ -137,10 +137,11 @@ svg {
   display: grid;
   flex: 0 0 auto;
   place-items: center;
-  background: var(--accent);
+  background: linear-gradient(135deg, #1769ff 0%, #148df8 52%, #16c9f4 100%);
   color: #fff;
   font-family: Georgia, "Times New Roman", serif;
   font-weight: 700;
+  box-shadow: 0 5px 16px rgba(22, 126, 245, 0.24);
 }
 
 .brand-mark {
@@ -338,6 +339,64 @@ svg {
   min-height: 41px;
 }
 
+.offline-mode-link {
+  position: relative;
+}
+
+.offline-mode-link[aria-pressed="true"] {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.mode-indicator {
+  width: 7px;
+  height: 7px;
+  margin-left: auto;
+  border-radius: 50%;
+  background: #d3d8dc;
+  transition: background-color 160ms ease, box-shadow 160ms ease;
+}
+
+.offline-mode-link[aria-pressed="true"] .mode-indicator {
+  background: #548d69;
+  box-shadow: 0 0 0 3px color-mix(in srgb, #548d69 16%, transparent);
+}
+
+.offline-status {
+  display: inline-flex;
+  min-height: 28px;
+  align-items: center;
+  gap: 7px;
+  padding: 0 10px;
+  border: 1px solid color-mix(in srgb, #548d69 25%, var(--border));
+  border-radius: 999px;
+  background: color-mix(in srgb, #548d69 9%, var(--surface));
+  color: #48785a;
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+[data-theme="dark"] .offline-status {
+  color: #a4d3ae;
+}
+
+.offline-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #548d69;
+}
+
+.app-shell.offline-mode #newChatButton,
+.app-shell.offline-mode #sidebarNewChat,
+.app-shell.offline-mode .conversation-search,
+.app-shell.offline-mode .sidebar-section-label,
+.app-shell.offline-mode .recent-list {
+  display: none;
+}
+
 .user-card {
   display: flex;
   align-items: center;
@@ -433,7 +492,7 @@ svg {
   height: 50px;
   margin: 0 auto 22px;
   border-radius: 17px 17px 17px 7px;
-  box-shadow: 0 7px 18px color-mix(in srgb, var(--accent) 20%, transparent);
+  box-shadow: 0 7px 20px rgba(22, 126, 245, 0.28);
   font-size: 30px;
 }
 
@@ -623,12 +682,39 @@ svg {
   white-space: pre-wrap;
 }
 
-.message-content p {
+.message-content p,
+.message-content h2,
+.message-content h3,
+.message-content ul,
+.message-content ol,
+.message-content blockquote {
   margin: 0 0 12px;
 }
 
-.message-content p:last-child {
+.message-content p:last-child,
+.message-content h2:last-child,
+.message-content h3:last-child,
+.message-content ul:last-child,
+.message-content ol:last-child,
+.message-content blockquote:last-child {
   margin-bottom: 0;
+}
+
+.message-content h2,
+.message-content h3 {
+  font-size: 1.08em;
+  line-height: 1.4;
+}
+
+.message-content ul,
+.message-content ol {
+  padding-left: 22px;
+}
+
+.message-content blockquote {
+  padding: 2px 0 2px 13px;
+  border-left: 3px solid var(--accent);
+  color: var(--text-muted);
 }
 
 .message-content pre {
@@ -694,10 +780,13 @@ svg {
   align-items: center;
   gap: 8px;
   color: var(--text-muted);
+  animation: thinking-arrive 180ms ease-out both;
 }
 
 .ia-loading-dots {
   display: inline-flex;
+  min-width: 24px;
+  align-items: center;
   gap: 4px;
 }
 
@@ -715,6 +804,32 @@ svg {
 
 .ia-loading-dots span:nth-child(3) {
   animation-delay: 0.3s;
+}
+
+.response-arrived {
+  animation: response-arrive 240ms ease-out both;
+}
+
+@keyframes thinking-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes response-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .composer-area {
@@ -824,6 +939,47 @@ svg {
 
 .tool-workspace-heading {
   margin-bottom: 35px;
+}
+
+.offline-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: -13px 0 30px;
+  padding: 15px 16px;
+  border: 1px solid color-mix(in srgb, #b88842 28%, var(--border));
+  border-radius: 13px;
+  background: color-mix(in srgb, #b88842 8%, var(--surface));
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.offline-notice p {
+  margin: 0;
+}
+
+.offline-notice strong {
+  color: var(--text);
+}
+
+.offline-notice code {
+  color: var(--accent-strong);
+  font-size: 0.92em;
+}
+
+.offline-notice-icon {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 auto;
+  place-items: center;
+  color: #a77a34;
+}
+
+.offline-notice-icon svg {
+  width: 19px;
+  height: 19px;
 }
 
 .tool-workspace-heading h1 {
@@ -958,6 +1114,19 @@ svg {
     font-size: 13px;
   }
 
+  .offline-status {
+    min-height: 25px;
+    gap: 5px;
+    padding: 0 7px;
+    font-size: 8px;
+    letter-spacing: 0.025em;
+  }
+
+  .offline-status-dot {
+    width: 6px;
+    height: 6px;
+  }
+
   .brand-mark {
     width: 27px;
     height: 27px;
@@ -1088,6 +1257,12 @@ svg {
   .tool-workspace {
     width: min(100% - 30px, 780px);
     padding-top: 31px;
+  }
+
+  .offline-notice {
+    gap: 8px;
+    padding: 12px;
+    font-size: 11px;
   }
 }
 

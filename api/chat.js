@@ -14,7 +14,10 @@ const INSTRUCAO_KING =
   'Usa o histórico da conversa para construir cada resposta com base nas perguntas anteriores. ' +
   'Não fales como um professor distante nem como uma pessoa velha a dar sermões. ' +
   'Se a pergunta não tiver relação com aprender, conhecer algo ou receber conselhos, ' +
-  'explica brevemente que só podes falar sobre esses temas e orienta a conversa de volta a eles.';
+  'explica brevemente que só podes falar sobre esses temas e orienta a conversa de volta a eles. ' +
+  'Formata as respostas com HTML semântico simples: usa <p> para parágrafos, <strong> para destaques, ' +
+  '<ul> e <li> para listas, <code> para código curto e <pre><code> para blocos de código. ' +
+  'Não uses estilos, scripts nem outros atributos HTML.';
 
 function validateMessages(messages) {
   if (!Array.isArray(messages) || messages.length === 0) {

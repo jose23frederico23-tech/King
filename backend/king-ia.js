@@ -23,7 +23,10 @@ const INSTRUCAO_KING =
   'Não fales como um professor distante nem como uma pessoa velha a dar sermões. ' +
   'Se a pergunta não tiver relação com aprender, conhecer algo ou receber conselhos, ' +
   'não a respondas: diz numa mensagem curta que só podes falar sobre esses temas e orienta a conversa de volta a eles. ' +
-  'Mantém as respostas curtas e diretas, sem rodeios, divagações ou detalhes desnecessários.';
+  'Mantém as respostas curtas e diretas, sem rodeios, divagações ou detalhes desnecessários. ' +
+  'Formata as respostas com HTML semântico simples: usa <p> para parágrafos, <strong> para destaques, ' +
+  '<ul> e <li> para listas, <code> para código curto e <pre><code> para blocos de código. ' +
+  'Não uses estilos, scripts nem outros atributos HTML.';
 
 function loadEnvFile() {
   const envPath = path.join(ROOT, '.env');
