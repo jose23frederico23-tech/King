@@ -123,6 +123,16 @@ svg {
   gap: 14px;
 }
 
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tools-button {
+  background: var(--accent-soft);
+}
+
 .brand {
   gap: 9px;
   color: var(--text);
@@ -1012,6 +1022,97 @@ svg {
   margin-bottom: 17px;
 }
 
+.study-tools-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.study-tool-card {
+  position: relative;
+  display: grid;
+  min-height: 132px;
+  grid-template-columns: 42px 1fr;
+  grid-template-rows: 1fr auto;
+  gap: 4px 12px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+}
+
+button.study-tool-card {
+  cursor: pointer;
+  font: inherit;
+  transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+}
+
+button.study-tool-card:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--accent) 38%, var(--border));
+  background: var(--accent-soft);
+}
+
+.study-tool-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  grid-row: 1;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-size: 18px;
+}
+
+.study-tool-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+  grid-row: 1;
+  line-height: 1.45;
+}
+
+.study-tool-copy strong {
+  font-size: 14px;
+}
+
+.study-tool-copy span {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.study-tool-status {
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: start;
+  color: #16835b;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.study-tool-status.coming-soon {
+  color: var(--text-muted);
+}
+
+#summaryView {
+  min-height: min(720px, calc(100vh - 220px));
+}
+
+#summaryFrame {
+  width: 100%;
+  height: min(720px, calc(100vh - 220px));
+  border: 0;
+  border-radius: 16px;
+  background: var(--surface);
+}
+
 .btn {
   display: inline-flex;
   min-height: 48px;
@@ -1139,6 +1240,15 @@ svg {
     padding: 0;
   }
 
+  .tools-button {
+    width: auto;
+    padding: 0 10px;
+  }
+
+  .tools-button span {
+    display: inline;
+  }
+
   .new-chat-button span {
     display: none;
   }
@@ -1257,6 +1367,14 @@ svg {
   .tool-workspace {
     width: min(100% - 30px, 780px);
     padding-top: 31px;
+  }
+
+  .study-tools-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .study-tool-card {
+    min-height: 118px;
   }
 
   .offline-notice {

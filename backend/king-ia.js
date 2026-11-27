@@ -15,6 +15,9 @@ const DEFAULT_ALLOWED_ORIGINS = [
   'http://localhost:3000'
 ];
 
+const SUMMARY_DEPTH = { short: 'curto', medium: 'médio', complete: 'completo' };
+const SUMMARY_LANGUAGE = { simple: 'simples', intermediate: 'intermédio', advanced: 'avançado' };
+
 const INSTRUCAO_KING =
   'O teu nome é King.E desenvolvido  pelo Programador:José Armindo Frederico dono da JAF Soluction, És um amigo próximo e simpático que ajuda a aprender, crescer e, se for necessário, contrariar as ideias do utilizador. ' +
   'Responde a perguntas para aumentar o conhecimento e dá conselhos úteis quando fizer sentido. ' +
@@ -160,6 +163,29 @@ function validateMessages(messages) {
   return { messages: contents };
 }
 
+function validateSummaryInput(data) {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return 'O pedido JSON é inválido.';
+  if (typeof data.topic !== 'string' || !data.topic.trim()) return 'Indica um tema para gerar o resumo.';
+  if (data.topic.trim().length > 200) return 'O tema deve ter até 200 caracteres.';
+  if (data.sourceText !== undefined && typeof data.sourceText !== 'string') return 'O texto de referência é inválido.';
+  if (typeof data.sourceText === 'string' && data.sourceText.length > 12000) return 'O texto de referência deve ter até 12000 caracteres.';
+  if (!Object.hasOwn(SUMMARY_DEPTH, data.depth)) return 'O nível de profundidade é inválido.';
+  if (!Object.hasOwn(SUMMARY_LANGUAGE, data.languageLevel)) return 'O nível de linguagem é inválido.';
+  if (data.academicLevel !== undefined && (typeof data.academicLevel !== 'string' || data.academicLevel.length > 120)) return 'O nível académico é inválido.';
+  return null;
+}
+
+function validateSummary(data) {
+  return data && typeof data.title === 'string'
+    && typeof data.introduction === 'string'
+    && typeof data.definition === 'string'
+    && Array.isArray(data.keyConcepts)
+    && Array.isArray(data.development)
+    && Array.isArray(data.examples)
+    && typeof data.conclusion === 'string'
+    && Array.isArray(data.keywords);
+}
+
 async function handleChat(request, response, apiKey, model) {
   if (request.method !== 'POST') {
     response.setHeader('Allow', 'POST');
@@ -227,6 +253,97 @@ async function handleChat(request, response, apiKey, model) {
   }
 }
 
+async function handleSummary(request, response, apiKey, model) {
+  if (request.method !== 'POST') {
+    response.setHeader('Allow', 'POST');
+    sendJson(response, 405, { error: 'Método não permitido.' });
+    return;
+  }
+
+  let data;
+  try {
+    data = await readJsonRequest(request);
+  } catch (error) {
+    sendJson(response, error.statusCode || 400, { error: error.message || 'Pedido inválido.' });
+    return;
+  }
+
+  const inputError = validateSummaryInput(data);
+  if (inputError) {
+    sendJson(response, 400, { error: inputError });
+    return;
+  }
+
+  const systemPrompt =
+    'És um professor especialista em produção de materiais educativos. ' +
+    'Escreve em português natural e compreensível para estudantes de Angola, Portugal e Brasil. ' +
+    'Adapta a explicação ao nível académico indicado. Explica termos técnicos. ' +
+    'Não inventes factos e não omitas conceitos essenciais. Evita repetições e textos desnecessários. ' +
+    'Quando houver texto de referência, dá prioridade absoluta às informações desse material e distingue-as de conhecimento complementar. ' +
+    'Se o tema estiver demasiado vago, indica a limitação de forma breve e pede esclarecimento. ' +
+    'Devolve exclusivamente JSON válido com estas propriedades: title, introduction, definition, keyConcepts, development, examples, conclusion, keywords.';
+
+  const userPrompt = [
+    `Tema: ${data.topic.trim()}`,
+    `Profundidade: ${SUMMARY_DEPTH[data.depth]}`,
+    `Linguagem: ${SUMMARY_LANGUAGE[data.languageLevel]}`,
+    `Nível académico: ${data.academicLevel?.trim() || 'não indicado'}`,
+    data.sourceText?.trim() ? `Texto de referência:\n${data.sourceText.trim()}` : 'Não foi fornecido texto de referência.'
+  ].join('\n');
+
+  try {
+    const result = await fetch(GROQ_CHAT_URL, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        model,
+        temperature: 0.3,
+        response_format: { type: 'json_object' },
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: userPrompt }
+        ]
+      })
+    });
+
+    if (!result.ok) {
+      console.error('A Groq respondeu com erro HTTP:', result.status);
+      if (result.status === 429) {
+        sendJson(response, 429, { error: 'O limite de pedidos da Groq foi atingido. Tente novamente mais tarde.' });
+      } else if (result.status === 401) {
+        sendJson(response, 500, { error: 'A autenticação com a Groq falhou.' });
+      } else {
+        sendJson(response, 502, { error: 'A Groq não conseguiu gerar o resumo. Tente novamente.' });
+      }
+      return;
+    }
+
+    const responseData = await result.json();
+    const content = responseData?.choices?.[0]?.message?.content;
+    if (typeof content !== 'string' || !content.trim()) {
+      sendJson(response, 502, { error: 'A inteligência artificial não devolveu um resumo válido.' });
+      return;
+    }
+
+    let summary;
+    try { summary = JSON.parse(content); } catch {
+      sendJson(response, 502, { error: 'A inteligência artificial não devolveu dados válidos.' });
+      return;
+    }
+    if (!validateSummary(summary)) {
+      sendJson(response, 502, { error: 'A resposta do resumo estava incompleta.' });
+      return;
+    }
+    sendJson(response, 200, { success: true, data: summary });
+  } catch (error) {
+    console.error('Falha ao gerar resumo:', error?.message || error);
+    sendJson(response, 502, { error: 'Não foi possível contactar a inteligência artificial. Tente novamente.' });
+  }
+}
+
 function serveStatic(request, response) {
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     response.writeHead(405, { Allow: 'GET, HEAD' });
@@ -248,7 +365,10 @@ function serveStatic(request, response) {
     '/index.html': ['index.html', 'text/html; charset=utf-8'],
     '/backend/king.js': ['backend/king.js', 'text/javascript; charset=utf-8'],
     '/SQL/king.js': ['backend/king.js', 'text/javascript; charset=utf-8'],
-    '/disgner/king.css': ['disgner/king.css', 'text/css; charset=utf-8']
+    '/disgner/king.css': ['disgner/king.css', 'text/css; charset=utf-8'],
+    '/ferramentas/resumos/resumo.html': ['ferramentas/resumos/resumo.html', 'text/html; charset=utf-8'],
+    '/ferramentas/resumos/resumo.css': ['ferramentas/resumos/resumo.css', 'text/css; charset=utf-8'],
+    '/ferramentas/resumos/resumo.js': ['ferramentas/resumos/resumo.js', 'text/javascript; charset=utf-8']
   };
   const file = files[pathname];
   if (!file) {
@@ -277,7 +397,7 @@ function serveStatic(request, response) {
 function iniciarServidor() {
   loadEnvFile();
 
-  const apiKey = (process.env.GROQ_API_KEY || '').trim();
+  const apiKey = (process.env.GROQ_API_KEY || process.env.GROQ_API || '').trim();
   if (!apiKey) {
     throw new Error('Erro: defina GROQ_API_KEY no arquivo .env.');
   }
@@ -317,6 +437,21 @@ function iniciarServidor() {
       }
       handleChat(request, response, apiKey, model).catch((error) => {
         console.error('Erro inesperado na rota de chat:', error?.message || error);
+        if (!response.headersSent) {
+          sendJson(response, 500, { error: 'Ocorreu um erro interno no servidor.' });
+        }
+      });
+      return;
+    }
+    if (pathname === '/api/study/summary') {
+      if (!applyCors(request, response, allowedOrigins)) return;
+      if (request.method === 'OPTIONS') {
+        response.writeHead(204);
+        response.end();
+        return;
+      }
+      handleSummary(request, response, apiKey, model).catch((error) => {
+        console.error('Erro inesperado na rota de resumos:', error?.message || error);
         if (!response.headersSent) {
           sendJson(response, 500, { error: 'Ocorreu um erro interno no servidor.' });
         }

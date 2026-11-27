@@ -6,6 +6,8 @@ Assistente de estudos com frontend estático e integração privada com a Groq.
 
 - `index.html`, `disgner/king.css` e `backend/king.js`: frontend.
 - `api/chat.js`: função serverless `POST /api/chat` da Vercel.
+- `api/study/summary.js`: função serverless `POST /api/study/summary` para resumos inteligentes.
+- `ferramentas/resumos/`: interface HTML, CSS e JavaScript da ferramenta de resumos.
 - `backend/king-ia.js`: servidor Node legado para execução autónoma/Render; não é necessário no deploy Vercel.
 - `py_modules/` e outros recursos legados são independentes da aplicação principal.
 

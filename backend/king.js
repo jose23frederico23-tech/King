@@ -3,9 +3,10 @@ let historicoIA = [];
 let versaoConversa = 0;
 let currentMode = 'online';
 const API_CHAT_URL ='/api/chat';
+const API_SUMMARY_URL = '/api/study/summary';
 
 function showSection(sectionId) {
-  const sections = ['mainMenu', 'capacidadesMenu', 'horariosMenu', 'metodosMenu', 'financasMenu', 'autoconfiancaMenu'];
+  const sections = ['mainMenu', 'studyToolsMenu', 'summaryView', 'capacidadesMenu', 'horariosMenu', 'metodosMenu', 'financasMenu', 'autoconfiancaMenu'];
   sections.forEach((id) => {
     const element = document.getElementById(id);
     if (element) {
@@ -18,6 +19,18 @@ function showSection(sectionId) {
 
 function showCapacidades() {
   showSection('capacidadesMenu');
+}
+
+function showStudyTools() {
+  showSection('studyToolsMenu');
+  document.getElementById('toolWorkspaceTitle').textContent = 'Ferramentas de estudo';
+  document.getElementById('toolWorkspaceDescription').textContent = 'Escolhe uma ferramenta para apoiar os teus estudos.';
+}
+
+function openSummaries() {
+  showSection('summaryView');
+  document.getElementById('toolWorkspaceTitle').textContent = 'Resumos inteligentes';
+  document.getElementById('toolWorkspaceDescription').textContent = 'Transforma um tema ou texto em estudo organizado.';
 }
 
 function voltarMenu() {
@@ -483,6 +496,20 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('capabilitiesButton')?.addEventListener('click', () => {
     showCapacidades();
     fecharMenu();
+  });
+  document.getElementById('toolsButton')?.addEventListener('click', () => {
+    showStudyTools();
+  });
+  document.getElementById('studyToolsButton')?.addEventListener('click', showStudyTools);
+  document.getElementById('openSummaries')?.addEventListener('click', openSummaries);
+  document.getElementById('backFromStudyTools')?.addEventListener('click', () => {
+    showSection('mainMenu');
+  });
+  window.addEventListener('message', (event) => {
+    if (event.origin !== window.location.origin) return;
+    if (event.data?.type === 'king-summary-back') {
+      showStudyTools();
+    }
   });
   document.getElementById('offlineModeButton')?.addEventListener('click', () => {
     if (currentMode === 'offline') {

@@ -125,7 +125,7 @@ module.exports = async function handler(req, res) {
     });
   }
 
-  const apiKey = (process.env.GROQ_API_KEY || '').trim();
+  const apiKey = (process.env.GROQ_API_KEY || process.env.GROQ_API || '').trim();
   const model = (process.env.GROQ_MODEL || 'openai/gpt-oss-20b').trim();
 
   if (!apiKey) {

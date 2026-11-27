@@ -84,10 +84,16 @@
               MODO OFFLINE ATIVO
             </span>
           </div>
-          <button class="new-chat-button" id="newChatButton" type="button">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-            <span>Nova conversa</span>
-          </button>
+          <div class="topbar-actions">
+            <button class="new-chat-button tools-button" id="toolsButton" type="button" aria-controls="toolWorkspace">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+              <span>Ferramentas</span>
+            </button>
+            <button class="new-chat-button" id="newChatButton" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+              <span>Nova conversa</span>
+            </button>
+          </div>
         </header>
 
         <div class="chat-view" id="chatView">
@@ -149,7 +155,7 @@
           <div class="tool-workspace-heading">
             <button class="btn back-btn" id="backToChat" type="button">Voltar à conversa</button>
             <span class="eyebrow">FERRAMENTAS DE ESTUDO</span>
-            <h1 id="toolWorkspaceTitle">Capacidades do King</h1>
+            <h1 id="toolWorkspaceTitle">Ferramentas do King</h1>
             <p id="toolWorkspaceDescription">Recursos para te ajudar a aprender e crescer.</p>
           </div>
           <div class="offline-notice hidden" id="offlineNotice">
@@ -161,9 +167,49 @@
           <div class="menu-section" id="mainMenu">
             <h2>Menu principal</h2>
             <div class="button-grid">
+              <button id="studyToolsButton" class="btn primary" type="button"><span aria-hidden="true">✦</span> Ferramentas de estudo</button>
               <button onclick="showCapacidades()" class="btn primary"><span aria-hidden="true">✦</span> Ver capacidades</button>
               <button onclick="alterarNome()" class="btn secondary"><span aria-hidden="true">✎</span> Alterar nome do chat</button>
             </div>
+          </div>
+          <div class="menu-section hidden" id="studyToolsMenu">
+            <h2>Ferramentas disponíveis</h2>
+            <div class="study-tools-grid">
+              <button class="study-tool-card available" id="openSummaries" type="button">
+                <span class="study-tool-icon" aria-hidden="true">✦</span>
+                <span class="study-tool-copy"><strong>Resumos inteligentes</strong><span>Transforma qualquer tema num resumo organizado, educativo e fácil de compreender.</span></span>
+                <span class="study-tool-status">Disponível</span>
+              </button>
+              <article class="study-tool-card">
+                <span class="study-tool-icon" aria-hidden="true">⌘</span>
+                <span class="study-tool-copy"><strong>Mapas mentais</strong><span>Organiza visualmente conceitos e ideias.</span></span>
+                <span class="study-tool-status coming-soon">Em breve</span>
+              </article>
+              <article class="study-tool-card">
+                <span class="study-tool-icon" aria-hidden="true">▧</span>
+                <span class="study-tool-copy"><strong>Gerador de PDF</strong><span>Transforma materiais de estudo em documentos PDF.</span></span>
+                <span class="study-tool-status coming-soon">Em breve</span>
+              </article>
+              <article class="study-tool-card">
+                <span class="study-tool-icon" aria-hidden="true">▣</span>
+                <span class="study-tool-copy"><strong>Apresentações</strong><span>Cria apresentações escolares e académicas.</span></span>
+                <span class="study-tool-status coming-soon">Em breve</span>
+              </article>
+              <article class="study-tool-card">
+                <span class="study-tool-icon" aria-hidden="true">◫</span>
+                <span class="study-tool-copy"><strong>Exercícios</strong><span>Cria exercícios personalizados para praticar.</span></span>
+                <span class="study-tool-status coming-soon">Em breve</span>
+              </article>
+              <article class="study-tool-card">
+                <span class="study-tool-icon" aria-hidden="true">✓</span>
+                <span class="study-tool-copy"><strong>Testes e avaliações</strong><span>Cria testes e corrige automaticamente as respostas.</span></span>
+                <span class="study-tool-status coming-soon">Em breve</span>
+              </article>
+            </div>
+            <button id="backFromStudyTools" class="btn back-btn" type="button">Voltar</button>
+          </div>
+          <div class="menu-section hidden" id="summaryView">
+            <iframe id="summaryFrame" title="Resumos inteligentes" src="ferramentas/resumos/resumo.html"></iframe>
           </div>
           <div class="menu-section hidden" id="capacidadesMenu">
             <h2>As minhas capacidades</h2>

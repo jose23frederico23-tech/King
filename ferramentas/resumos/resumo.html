@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Resumos inteligentes - King</title>
+    <link rel="stylesheet" href="resumo.css" />
+  </head>
+  <body>
+    <main class="summary-app">
+      <button class="back-tools" id="backTools" type="button">← Voltar às ferramentas</button>
+
+      <form class="summary-form" id="summaryForm">
+        <label>
+          Tema *
+          <input id="topic" name="topic" type="text" maxlength="200" required placeholder="Ex.: Sistema digestivo" />
+        </label>
+
+        <label>
+          Texto ou conteúdo de referência
+          <textarea id="sourceText" name="sourceText" rows="7" maxlength="12000" placeholder="Cole aqui um texto quando quiseres resumir material específico"></textarea>
+        </label>
+
+        <div class="form-grid">
+          <label>
+            Profundidade
+            <select id="depth" name="depth">
+              <option value="short">Resumo curto</option>
+              <option value="medium" selected>Resumo médio</option>
+              <option value="complete">Resumo completo</option>
+            </select>
+          </label>
+          <label>
+            Linguagem
+            <select id="languageLevel" name="languageLevel">
+              <option value="simple" selected>Simples</option>
+              <option value="intermediate">Intermédio</option>
+              <option value="advanced">Avançado</option>
+            </select>
+          </label>
+        </div>
+
+        <label>
+          Classe ou nível académico
+          <input id="academicLevel" name="academicLevel" type="text" maxlength="120" placeholder="Ex.: Ensino Médio" />
+        </label>
+
+        <p class="form-error" id="formError" role="alert"></p>
+        <button class="generate-button" id="generateButton" type="submit">Gerar resumo</button>
+      </form>
+
+      <section class="summary-result hidden" id="summaryResult" aria-live="polite">
+        <div class="result-toolbar">
+          <button type="button" id="copyResult">Copiar resumo</button>
+          <button type="button" id="editResult">Editar</button>
+          <button type="button" id="clearResult">Limpar</button>
+          <button type="button" id="generateAgain">Gerar novamente</button>
+        </div>
+        <article class="result-paper" id="resultPaper"></article>
+      </section>
+    </main>
+    <script src="resumo.js"></script>
+  </body>
+</html>
