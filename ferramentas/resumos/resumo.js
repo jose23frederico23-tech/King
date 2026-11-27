@@ -155,11 +155,12 @@ document.getElementById('generateAgain').addEventListener('click', () => {
 });
 
 document.getElementById('copyResult').addEventListener('click', async (event) => {
+  const button = event.currentTarget;
   try {
     await navigator.clipboard.writeText(plainSummary);
-    event.currentTarget.textContent = 'Copiado';
+    button.textContent = 'Copiado';
   } catch {
-    event.currentTarget.textContent = 'Não foi possível copiar';
+    button.textContent = 'Não foi possível copiar';
   }
 });
 
