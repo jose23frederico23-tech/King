@@ -397,9 +397,9 @@ function serveStatic(request, response) {
 function iniciarServidor() {
   loadEnvFile();
 
-  const apiKey = (process.env.GROQ_API_KEY || process.env.GROQ_API || '').trim();
+  const apiKey = (process.env.LordIA || process.env.GROQ_API_KEY || process.env.GROQ_API || '').trim();
   if (!apiKey) {
-    throw new Error('Erro: defina GROQ_API_KEY no arquivo .env.');
+    throw new Error('Erro: defina LordIA ou GROQ_API_KEY no arquivo .env.');
   }
   const model = (process.env.GROQ_MODEL || 'openai/gpt-oss-20b').trim();
   if (!model) {

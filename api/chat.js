@@ -125,11 +125,11 @@ module.exports = async function handler(req, res) {
     });
   }
 
-  const apiKey = (process.env.GROQ_API_KEY || process.env.GROQ_API || '').trim();
+  const apiKey = (process.env.LordIA || process.env.GROQ_API_KEY || process.env.GROQ_API || '').trim();
   const model = (process.env.GROQ_MODEL || 'openai/gpt-oss-20b').trim();
 
   if (!apiKey) {
-    console.error('GROQ_API_KEY não está configurada.');
+    console.error('LordIA/GROQ_API_KEY não está configurada.');
     return res.status(500).json({
       error: 'O serviço do King não está configurado corretamente.'
     });

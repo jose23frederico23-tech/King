@@ -11,7 +11,7 @@ Assistente de estudos com frontend estático e integração privada com a Groq.
 - `backend/king-ia.js`: servidor Node legado para execução autónoma/Render; não é necessário no deploy Vercel.
 - `py_modules/` e outros recursos legados são independentes da aplicação principal.
 
-A chave da Groq é lida apenas no servidor através de `GROQ_API_KEY`. Nunca a coloques no frontend, no Git ou em registos.
+A chave da Groq é lida apenas no servidor. O backend aceita primeiro `LordIA`, depois `GROQ_API_KEY` e `GROQ_API` como nomes alternativos. Nunca coloques o valor da chave no frontend, no Git ou em registos.
 
 ## Executar localmente na Vercel
 
