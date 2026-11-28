@@ -55,7 +55,8 @@ async function extractReferenceFile(filename, buffer) {
     try {
       const parsed = await parser.getText();
       return normalizeExtractedText(parsed.text || '');
-    } catch {
+    } catch (error) {
+      console.error('PDF text extraction failed:', error?.message || error);
       throw uploadError('Não foi possível ler o PDF. Confirma se não está protegido por palavra-passe.', 422);
     } finally {
       await parser.destroy();
