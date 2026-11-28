@@ -1101,11 +1101,17 @@ button.study-tool-card:hover {
   color: var(--text-muted);
 }
 
-#summaryView {
+#summaryView,
+#mindmapView,
+#exercisesView,
+#assessmentView {
   min-height: min(720px, calc(100vh - 220px));
 }
 
-#summaryFrame {
+#summaryFrame,
+#mindmapFrame,
+#exercisesFrame,
+#assessmentFrame {
   width: 100%;
   height: min(720px, calc(100vh - 220px));
   border: 0;

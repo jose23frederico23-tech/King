@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Avaliações inteligentes - King</title>
+    <link rel="stylesheet" href="avaliacao.css" />
+  </head>
+  <body>
+    <main class="study-app assessment-app">
+      <div class="top-actions">
+        <button class="back-tools" id="backTools" type="button">← Voltar às ferramentas</button>
+        <button class="text-back" id="backToExercises" type="button">Voltar aos exercícios</button>
+      </div>
+      <header class="page-heading">
+        <p class="eyebrow">AVALIAÇÃO INTELIGENTE</p>
+        <h1>Preparar avaliação</h1>
+        <p>Configura um teste personalizado. O gabarito permanece protegido até à submissão.</p>
+      </header>
+
+      <section id="assessmentFormPanel">
+        <form class="study-form" id="assessmentForm">
+          <h2>Configurar teste</h2>
+          <div class="form-grid">
+            <label>Nome da avaliação *
+              <input id="assessmentTitle" type="text" maxlength="120" required placeholder="Ex.: Teste de Biologia" />
+            </label>
+            <label>Disciplina *
+              <input id="assessmentSubject" type="text" maxlength="100" required placeholder="Ex.: Biologia" />
+            </label>
+            <label>Tema ou conteúdo *
+              <input id="assessmentTopic" type="text" maxlength="200" required placeholder="Ex.: Célula e divisão celular" />
+            </label>
+            <label>Nível académico *
+              <select id="assessmentLevel" required>
+                <option value="Ensino Primário">Ensino Primário</option>
+                <option value="I Ciclo do Ensino Secundário">I Ciclo do Ensino Secundário</option>
+                <option value="II Ciclo do Ensino Secundário" selected>II Ciclo do Ensino Secundário</option>
+                <option value="Ensino Médio / Técnico">Ensino Médio / Técnico</option>
+                <option value="Ensino Superior">Ensino Superior</option>
+                <option value="custom">Personalizado</option>
+              </select>
+            </label>
+            <label id="assessmentCustomLevelLabel" hidden>Nível personalizado
+              <input id="assessmentCustomLevel" type="text" maxlength="120" placeholder="Indica o nível académico" />
+            </label>
+            <label>Dificuldade
+              <select id="assessmentDifficulty">
+                <option value="easy">Fácil</option>
+                <option value="medium" selected>Médio</option>
+                <option value="hard">Difícil</option>
+                <option value="mixed">Misto</option>
+              </select>
+            </label>
+            <label>Número de perguntas
+              <select id="assessmentCount">
+                <option value="10">10 perguntas</option>
+                <option value="15">15 perguntas</option>
+                <option value="20">20 perguntas</option>
+                <option value="30">30 perguntas</option>
+              </select>
+            </label>
+            <label>Tipos de perguntas
+              <select id="assessmentType">
+                <option value="mixed" selected>Misto</option>
+                <option value="multiple_choice">Escolha múltipla</option>
+                <option value="true_false">Verdadeiro ou falso</option>
+                <option value="short_answer">Resposta curta</option>
+                <option value="development">Desenvolvimento</option>
+              </select>
+            </label>
+            <label>Duração
+              <select id="assessmentDuration">
+                <option value="0">Sem limite</option>
+                <option value="900">15 minutos</option>
+                <option value="1800">30 minutos</option>
+                <option value="2700">45 minutos</option>
+                <option value="3600">60 minutos</option>
+                <option value="custom">Personalizada</option>
+              </select>
+            </label>
+            <label id="customDurationLabel" hidden>Duração personalizada (minutos)
+              <input id="customDuration" type="number" min="5" max="240" step="1" value="15" />
+            </label>
+            <label>Cotação total
+              <select id="assessmentScale">
+                <option value="20">0 a 20 valores</option>
+                <option value="100">0 a 100 pontos</option>
+              </select>
+            </label>
+          </div>
+          <label>Texto de referência (opcional)
+            <textarea id="assessmentSource" rows="5" maxlength="12000" placeholder="Cola os apontamentos ou o conteúdo que será avaliado"></textarea>
+          </label>
+          <label for="assessmentSourceFile">Ou carregar ficheiro de referência (TXT, MD, CSV, PDF ou DOCX; até 4 MB)
+            <input id="assessmentSourceFile" type="file" accept=".txt,.md,.csv,.pdf,.docx" aria-describedby="assessmentFileStatus" />
+          </label>
+          <p class="reference-file-status" id="assessmentFileStatus" role="status" aria-live="polite"></p>
+          <p class="form-error" id="assessmentError" role="alert"></p>
+          <button class="primary-button" id="generateAssessment" type="submit">Gerar avaliação</button>
+        </form>
+        <section class="history-section" aria-labelledby="assessmentHistoryTitle">
+          <p class="eyebrow">NESTE NAVEGADOR</p>
+          <h2 id="assessmentHistoryTitle">Avaliações anteriores</h2>
+          <p class="inline-message" id="assessmentHistoryMessage" role="status"></p>
+          <div class="history-list" id="assessmentHistoryList"></div>
+        </section>
+      </section>
+
+      <section id="assessmentQuizPanel" hidden>
+        <header class="assessment-live-heading">
+          <div>
+            <p class="eyebrow">EM AVALIAÇÃO</p>
+            <h2 id="assessmentQuizTitle"></h2>
+            <p id="assessmentQuizMeta"></p>
+          </div>
+          <div class="timer-card" aria-live="polite">
+            <span id="timerLabel">Tempo restante</span>
+            <strong id="assessmentTimer">--:--</strong>
+          </div>
+        </header>
+        <div class="progress-track" aria-hidden="true"><span id="assessmentProgress"></span></div>
+        <div class="quiz-layout">
+          <aside class="question-sidebar">
+            <strong id="assessmentProgressLabel"></strong>
+            <div id="assessmentQuestionNav"></div>
+          </aside>
+          <article class="question-card">
+            <div class="question-card-heading">
+              <span class="question-type" id="assessmentQuestionType"></span>
+              <span class="question-points" id="assessmentQuestionPoints"></span>
+            </div>
+            <div id="assessmentQuestionContent"></div>
+            <div class="quiz-controls">
+              <button class="secondary-button" id="assessmentPrevious" type="button">Anterior</button>
+              <button class="secondary-button" id="assessmentNext" type="button">Seguinte</button>
+              <button class="primary-button" id="finishAssessment" type="button">Finalizar avaliação</button>
+            </div>
+          </article>
+        </div>
+        <p class="form-error" id="assessmentQuizError" role="alert"></p>
+      </section>
+
+      <section id="assessmentResultsPanel" hidden>
+        <div id="assessmentResults"></div>
+        <div class="result-actions">
+          <button class="primary-button" id="assessmentRepeat" type="button">Criar outra avaliação</button>
+          <button class="secondary-button" id="assessmentHome" type="button">Voltar às atividades</button>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="avaliacao.js"></script>
+  </body>
+</html>

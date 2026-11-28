@@ -1,4 +1,3 @@
-
 {
   "name": "king-study-assistant",
   "version": "1.0.0",
@@ -11,6 +10,9 @@
     "node": ">=20"
   },
   "dependencies": {
-    "groq-sdk": "^1.6.0"
+    "busboy": "1.6.0",
+    "groq-sdk": "^1.6.0",
+    "mammoth": "1.13.0",
+    "pdf-parse": "2.4.5"
   }
 }

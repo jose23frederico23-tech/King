@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Exercícios e avaliações - King</title>
+    <link rel="stylesheet" href="exercicios.css" />
+  </head>
+  <body>
+    <main class="study-app">
+      <button class="back-tools" id="backTools" type="button">← Voltar às ferramentas</button>
+      <header class="page-heading">
+        <p class="eyebrow">PRATICAR E AVALIAR</p>
+        <h1>Exercícios e avaliações</h1>
+        <p>Pratica ao teu ritmo ou realiza uma avaliação com tempo e classificação.</p>
+      </header>
+
+      <section id="homePanel">
+        <div class="choice-grid">
+          <button type="button" class="choice-card" id="startExercises">
+            <span class="choice-icon" aria-hidden="true">✎</span>
+            <strong>Praticar exercícios</strong>
+            <span>Treina qualquer matéria com correção imediata ou no final.</span>
+          </button>
+          <button type="button" class="choice-card" id="startAssessment">
+            <span class="choice-icon" aria-hidden="true">✓</span>
+            <strong>Realizar uma avaliação</strong>
+            <span>Faz um teste com temporizador, cotação e resultados detalhados.</span>
+          </button>
+        </div>
+        <section class="history-section" aria-labelledby="historyTitle">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">NESTE NAVEGADOR</p>
+              <h2 id="historyTitle">Atividades recentes</h2>
+            </div>
+          </div>
+          <p class="inline-message" id="historyMessage" role="status"></p>
+          <div class="history-list" id="historyList"></div>
+          <p class="history-privacy">O histórico guarda apenas resultados e temas, não as tuas respostas nem os gabaritos.</p>
+        </section>
+      </section>
+
+      <section id="exerciseFormPanel" hidden>
+        <button class="text-back" id="backToHome" type="button">← Escolher outra atividade</button>
+        <form class="study-form" id="exerciseForm">
+          <h2>Configurar exercícios</h2>
+          <div class="form-grid">
+            <label>Tema ou matéria *
+              <input id="exerciseTopic" name="topic" type="text" maxlength="200" required placeholder="Ex.: Equações do primeiro grau" />
+            </label>
+            <label>Disciplina *
+              <input id="exerciseSubject" name="subject" type="text" maxlength="100" required placeholder="Ex.: Matemática" />
+            </label>
+            <label>Nível académico *
+              <select id="exerciseLevel" name="academicLevel" required>
+                <option value="Ensino Primário">Ensino Primário</option>
+                <option value="I Ciclo do Ensino Secundário">I Ciclo do Ensino Secundário</option>
+                <option value="II Ciclo do Ensino Secundário" selected>II Ciclo do Ensino Secundário</option>
+                <option value="Ensino Médio / Técnico">Ensino Médio / Técnico</option>
+                <option value="Ensino Superior">Ensino Superior</option>
+                <option value="custom">Personalizado</option>
+              </select>
+            </label>
+            <label id="exerciseCustomLevelLabel" hidden>Nível personalizado
+              <input id="exerciseCustomLevel" type="text" maxlength="120" placeholder="Indica o teu nível" />
+            </label>
+            <label>Dificuldade
+              <select id="exerciseDifficulty" name="difficulty">
+                <option value="easy">Fácil</option>
+                <option value="medium" selected>Médio</option>
+                <option value="hard">Difícil</option>
+                <option value="mixed">Misto</option>
+              </select>
+            </label>
+            <label>Quantidade
+              <select id="exerciseCount" name="count">
+                <option value="5">5 exercícios</option>
+                <option value="10">10 exercícios</option>
+                <option value="15">15 exercícios</option>
+                <option value="20">20 exercícios</option>
+              </select>
+            </label>
+            <label>Tipo de exercícios
+              <select id="exerciseType" name="questionType">
+                <option value="mixed" selected>Misto</option>
+                <option value="multiple_choice">Escolha múltipla</option>
+                <option value="true_false">Verdadeiro ou falso</option>
+                <option value="short_answer">Resposta curta</option>
+                <option value="development">Desenvolvimento</option>
+              </select>
+            </label>
+            <label>Modo
+              <select id="exerciseMode" name="mode">
+                <option value="learning" selected>Aprendizagem — corrigir após cada resposta</option>
+                <option value="practice">Prática — corrigir tudo no final</option>
+              </select>
+            </label>
+          </div>
+          <label>Texto de referência (opcional)
+            <textarea id="exerciseSource" rows="5" maxlength="12000" placeholder="Cola aqui o conteúdo estudado para orientar as perguntas"></textarea>
+          </label>
+          <label for="exerciseSourceFile">Ou carregar ficheiro de referência (TXT, MD, CSV, PDF ou DOCX; até 4 MB)
+            <input id="exerciseSourceFile" type="file" accept=".txt,.md,.csv,.pdf,.docx" aria-describedby="exerciseFileStatus" />
+          </label>
+          <p class="reference-file-status" id="exerciseFileStatus" role="status" aria-live="polite"></p>
+          <p class="form-error" id="exerciseError" role="alert"></p>
+          <button class="primary-button" id="generateExercises" type="submit">Gerar exercícios</button>
+        </form>
+      </section>
+
+      <section id="exerciseQuizPanel" hidden>
+        <div class="quiz-heading">
+          <div>
+            <p class="eyebrow">EXERCÍCIOS</p>
+            <h2 id="exerciseQuizTitle"></h2>
+            <p id="exerciseQuizMeta"></p>
+          </div>
+          <span class="mode-badge" id="exerciseModeBadge"></span>
+        </div>
+        <div class="progress-track" aria-hidden="true"><span id="exerciseProgress"></span></div>
+        <div class="quiz-layout">
+          <aside class="question-sidebar">
+            <strong id="exerciseProgressLabel"></strong>
+            <div id="exerciseQuestionNav"></div>
+          </aside>
+          <article class="question-card">
+            <div class="question-card-heading">
+              <span class="question-type" id="exerciseQuestionType"></span>
+              <span class="question-points" id="exerciseQuestionPoints"></span>
+            </div>
+            <div id="exerciseQuestionContent"></div>
+            <div id="exerciseFeedback" class="answer-feedback" hidden aria-live="polite"></div>
+            <div class="quiz-controls">
+              <button class="secondary-button" id="exercisePrevious" type="button">Anterior</button>
+              <button class="secondary-button" id="exerciseNext" type="button">Seguinte</button>
+              <button class="primary-button" id="submitExerciseAnswer" type="button" hidden>Corrigir resposta</button>
+              <button class="secondary-button" id="retryExerciseAnswer" type="button" hidden>Tentar novamente</button>
+              <button class="primary-button" id="finishExercises" type="button">Terminar e ver resultado</button>
+            </div>
+          </article>
+        </div>
+        <p class="form-error" id="exerciseQuizError" role="alert"></p>
+      </section>
+
+      <section id="exerciseResultsPanel" hidden>
+        <div id="exerciseResults"></div>
+        <div class="result-actions">
+          <button class="primary-button" id="exerciseRepeat" type="button">Gerar novos exercícios</button>
+          <button class="secondary-button" id="exerciseHome" type="button">Voltar às atividades</button>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="exercicios.js"></script>
+  </body>
+</html>

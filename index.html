@@ -180,11 +180,11 @@
                 <span class="study-tool-copy"><strong>Resumos inteligentes</strong><span>Transforma qualquer tema num resumo organizado, educativo e fácil de compreender.</span></span>
                 <span class="study-tool-status">Disponível</span>
               </button>
-              <article class="study-tool-card">
+              <button class="study-tool-card available" id="openMindmaps" type="button">
                 <span class="study-tool-icon" aria-hidden="true">⌘</span>
                 <span class="study-tool-copy"><strong>Mapas mentais</strong><span>Organiza visualmente conceitos e ideias.</span></span>
-                <span class="study-tool-status coming-soon">Em breve</span>
-              </article>
+                <span class="study-tool-status">Disponível</span>
+              </button>
               <article class="study-tool-card">
                 <span class="study-tool-icon" aria-hidden="true">▧</span>
                 <span class="study-tool-copy"><strong>Gerador de PDF</strong><span>Transforma materiais de estudo em documentos PDF.</span></span>
@@ -195,21 +195,30 @@
                 <span class="study-tool-copy"><strong>Apresentações</strong><span>Cria apresentações escolares e académicas.</span></span>
                 <span class="study-tool-status coming-soon">Em breve</span>
               </article>
-              <article class="study-tool-card">
+              <button class="study-tool-card available" id="openExercises" type="button">
                 <span class="study-tool-icon" aria-hidden="true">◫</span>
-                <span class="study-tool-copy"><strong>Exercícios</strong><span>Cria exercícios personalizados para praticar.</span></span>
-                <span class="study-tool-status coming-soon">Em breve</span>
-              </article>
-              <article class="study-tool-card">
+                <span class="study-tool-copy"><strong>Exercícios</strong><span>Pratica qualquer matéria com correção e explicação personalizadas.</span></span>
+                <span class="study-tool-status">Disponível</span>
+              </button>
+              <button class="study-tool-card available" id="openAssessments" type="button">
                 <span class="study-tool-icon" aria-hidden="true">✓</span>
-                <span class="study-tool-copy"><strong>Testes e avaliações</strong><span>Cria testes e corrige automaticamente as respostas.</span></span>
-                <span class="study-tool-status coming-soon">Em breve</span>
-              </article>
+                <span class="study-tool-copy"><strong>Testes e avaliações</strong><span>Realiza avaliações com temporizador, pontuação e análise detalhada.</span></span>
+                <span class="study-tool-status">Disponível</span>
+              </button>
             </div>
             <button id="backFromStudyTools" class="btn back-btn" type="button">Voltar</button>
           </div>
           <div class="menu-section hidden" id="summaryView">
             <iframe id="summaryFrame" title="Resumos inteligentes" src="ferramentas/resumos/resumo.html"></iframe>
+          </div>
+          <div class="menu-section hidden" id="mindmapView">
+            <iframe id="mindmapFrame" title="Mapas mentais inteligentes" src="ferramentas/mapas-mentais/mapa.html"></iframe>
+          </div>
+          <div class="menu-section hidden" id="exercisesView">
+            <iframe id="exercisesFrame" title="Exercícios inteligentes" src="ferramentas/exercicios-avaliacoes/exercicios.html"></iframe>
+          </div>
+          <div class="menu-section hidden" id="assessmentView">
+            <iframe id="assessmentFrame" title="Avaliações inteligentes" src="ferramentas/exercicios-avaliacoes/avaliacao.html"></iframe>
           </div>
           <div class="menu-section hidden" id="capacidadesMenu">
             <h2>As minhas capacidades</h2>

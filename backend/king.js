@@ -6,7 +6,7 @@ const API_CHAT_URL ='/api/chat';
 const API_SUMMARY_URL = '/api/study/summary';
 
 function showSection(sectionId) {
-  const sections = ['mainMenu', 'studyToolsMenu', 'summaryView', 'capacidadesMenu', 'horariosMenu', 'metodosMenu', 'financasMenu', 'autoconfiancaMenu'];
+  const sections = ['mainMenu', 'studyToolsMenu', 'summaryView', 'mindmapView', 'exercisesView', 'assessmentView', 'capacidadesMenu', 'horariosMenu', 'metodosMenu', 'financasMenu', 'autoconfiancaMenu'];
   sections.forEach((id) => {
     const element = document.getElementById(id);
     if (element) {
@@ -31,6 +31,24 @@ function openSummaries() {
   showSection('summaryView');
   document.getElementById('toolWorkspaceTitle').textContent = 'Resumos inteligentes';
   document.getElementById('toolWorkspaceDescription').textContent = 'Transforma um tema ou texto em estudo organizado.';
+}
+
+function openMindmaps() {
+  showSection('mindmapView');
+  document.getElementById('toolWorkspaceTitle').textContent = 'Mapas mentais inteligentes';
+  document.getElementById('toolWorkspaceDescription').textContent = 'Organiza visualmente os conceitos e as relações entre ideias.';
+}
+
+function openExercises() {
+  showSection('exercisesView');
+  document.getElementById('toolWorkspaceTitle').textContent = 'Exercícios inteligentes';
+  document.getElementById('toolWorkspaceDescription').textContent = 'Pratica conteúdos e recebe feedback pedagógico.';
+}
+
+function openAssessments() {
+  showSection('assessmentView');
+  document.getElementById('toolWorkspaceTitle').textContent = 'Testes e avaliações';
+  document.getElementById('toolWorkspaceDescription').textContent = 'Realiza avaliações com pontuação, tempo e análise detalhada.';
 }
 
 function voltarMenu() {
@@ -502,13 +520,22 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   document.getElementById('studyToolsButton')?.addEventListener('click', showStudyTools);
   document.getElementById('openSummaries')?.addEventListener('click', openSummaries);
+  document.getElementById('openMindmaps')?.addEventListener('click', openMindmaps);
+  document.getElementById('openExercises')?.addEventListener('click', openExercises);
+  document.getElementById('openAssessments')?.addEventListener('click', openAssessments);
   document.getElementById('backFromStudyTools')?.addEventListener('click', () => {
     showSection('mainMenu');
   });
   window.addEventListener('message', (event) => {
     if (event.origin !== window.location.origin) return;
-    if (event.data?.type === 'king-summary-back') {
+    if (event.data?.type === 'king-summary-back' || event.data?.type === 'king-mindmap-back') {
       showStudyTools();
+    } else if (event.data?.type === 'king-study-back') {
+      showStudyTools();
+    } else if (event.data?.type === 'king-open-assessment') {
+      openAssessments();
+    } else if (event.data?.type === 'king-assessment-to-exercises') {
+      openExercises();
     }
   });
   document.getElementById('offlineModeButton')?.addEventListener('click', () => {

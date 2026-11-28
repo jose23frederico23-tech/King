@@ -1,0 +1,40 @@
+@import url("exercicios.css");
+
+.assessment-app .top-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.assessment-app .page-heading { margin-top: 20px; }
+.assessment-live-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 18px 20px;
+  border: 1px solid var(--study-line);
+  border-radius: 13px;
+  background: var(--study-surface);
+}
+.assessment-live-heading h2 { margin: 0; overflow-wrap: anywhere; }
+.assessment-live-heading p:last-child { margin-bottom: 0; }
+.timer-card {
+  display: grid;
+  min-width: 128px;
+  gap: 4px;
+  justify-items: center;
+  padding: 12px;
+  border: 1px solid var(--study-line);
+  border-radius: 10px;
+  background: var(--study-canvas);
+}
+.timer-card span { color: var(--study-muted); font-size: 12px; }
+.timer-card strong { font-size: 23px; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 540px) {
+  .assessment-app .top-actions { align-items: flex-start; }
+  .assessment-live-heading { align-items: flex-start; padding: 14px; }
+  .timer-card { min-width: 100px; padding: 9px; }
+}

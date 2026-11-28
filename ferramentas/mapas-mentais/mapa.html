@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mapas mentais - King</title>
+    <link rel="stylesheet" href="mapa.css" />
+  </head>
+  <body>
+    <main class="mindmap-app">
+      <button class="back-tools" id="backTools" type="button">← Voltar às ferramentas</button>
+      <header class="page-heading">
+        <p class="eyebrow">APRENDER VISUALMENTE</p>
+        <h1>Mapas mentais inteligentes</h1>
+        <p>Transforma um tema ou material de estudo numa hierarquia visual clara.</p>
+      </header>
+
+      <form class="mindmap-form" id="mindmapForm">
+        <label>
+          Tema *
+          <input id="topic" name="topic" type="text" maxlength="200" required placeholder="Ex.: Sistema digestivo" />
+        </label>
+
+        <div class="suggested-topics" aria-label="Temas sugeridos">
+          <button type="button" data-topic="Sistema digestivo">Sistema digestivo</button>
+          <button type="button" data-topic="Revolução Industrial">Revolução Industrial</button>
+          <button type="button" data-topic="Fotossíntese">Fotossíntese</button>
+        </div>
+
+        <label>
+          Texto de referência (opcional)
+          <textarea id="sourceText" name="sourceText" rows="6" maxlength="12000" placeholder="Cola um texto para orientar o mapa pelos teus materiais"></textarea>
+        </label>
+
+        <div class="form-grid">
+          <label>
+            Nível de detalhe
+            <select id="depth" name="depth">
+              <option value="compact">Compacto</option>
+              <option value="normal" selected>Equilibrado</option>
+              <option value="detailed">Detalhado</option>
+            </select>
+          </label>
+          <label>
+            Complexidade
+            <select id="complexity" name="complexity">
+              <option value="simple">Simples</option>
+              <option value="intermediate" selected>Intermédia</option>
+              <option value="advanced">Avançada</option>
+            </select>
+          </label>
+        </div>
+
+        <label>
+          Classe ou nível académico (opcional)
+          <input id="academicLevel" name="academicLevel" type="text" maxlength="120" placeholder="Ex.: Ensino Médio" />
+        </label>
+
+        <p class="form-message" id="formMessage" role="alert"></p>
+        <button class="primary-button" id="generateButton" type="submit">Gerar mapa mental</button>
+      </form>
+
+      <section class="map-result" id="mapResult" aria-live="polite" hidden>
+        <div class="result-heading">
+          <div>
+            <p class="eyebrow">O TEU MAPA</p>
+            <h2 id="mapTitle"></h2>
+          </div>
+          <button type="button" class="secondary-button" id="generateAgain">Gerar outro</button>
+        </div>
+        <div class="result-toolbar" aria-label="Controlos do mapa">
+          <button type="button" id="copyMap">Copiar estrutura</button>
+          <button type="button" id="zoomOut" aria-label="Diminuir zoom">−</button>
+          <button type="button" id="zoomIn" aria-label="Aumentar zoom">+</button>
+          <button type="button" id="resetView">Repor vista</button>
+          <button type="button" id="downloadSvg">Exportar SVG</button>
+          <button type="button" id="downloadPng">Exportar PNG</button>
+          <button type="button" class="danger-button" id="clearMap">Limpar</button>
+        </div>
+        <p class="map-message" id="mapMessage" role="status"></p>
+        <div class="map-stage" id="mapStage" aria-label="Mapa mental. Arrasta para deslocar e usa a roda do rato para ampliar.">
+          <div class="map-canvas" id="mapCanvas"></div>
+        </div>
+        <p class="map-hint">Arrasta o mapa para o deslocar. Usa a roda do rato ou os botões de zoom para ampliar.</p>
+      </section>
+    </main>
+    <script type="module" src="mapa.js"></script>
+  </body>
+</html>

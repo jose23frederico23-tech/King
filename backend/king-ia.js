@@ -2,6 +2,9 @@
 const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
+const { generateMindmap, validateInput: validateMindmapInput } = require('./study/mindmap');
+const { handleStudyRequest } = require('./study/handlers');
+const { handleReferenceUpload } = require('./study/reference-upload');
 
 const ROOT = path.resolve(__dirname, '..');
 const GROQ_CHAT_URL = 'https://api.groq.com/openai/v1/chat/completions';
@@ -89,7 +92,7 @@ function applyCors(request, response, allowedOrigins) {
   return true;
 }
 
-function readJsonRequest(request) {
+function readJsonRequest(request, maxBytes = MAX_REQUEST_BYTES) {
   return new Promise((resolve, reject) => {
     const chunks = [];
     let totalBytes = 0;
@@ -98,7 +101,7 @@ function readJsonRequest(request) {
     request.on('data', (chunk) => {
       if (tooLarge) return;
       totalBytes += chunk.length;
-      if (totalBytes > MAX_REQUEST_BYTES) {
+      if (totalBytes > maxBytes) {
         tooLarge = true;
         reject(Object.assign(new Error('O pedido é demasiado grande.'), { statusCode: 413 }));
         request.resume();
@@ -108,7 +111,7 @@ function readJsonRequest(request) {
     });
 
     request.on('end', () => {
-      if (totalBytes > MAX_REQUEST_BYTES) return;
+      if (totalBytes > maxBytes) return;
       try {
         resolve(JSON.parse(Buffer.concat(chunks).toString('utf8')));
       } catch {
@@ -118,6 +121,36 @@ function readJsonRequest(request) {
 
     request.on('error', reject);
   });
+}
+
+async function handleLocalStudyRequest(request, response, action, kind) {
+  let data;
+  try {
+    data = await readJsonRequest(request, 128 * 1024);
+  } catch (error) {
+    sendJson(response, error.statusCode || 400, { error: error.message || 'Pedido inválido.' });
+    return;
+  }
+
+  const adapter = {
+    setHeader(name, value) {
+      response.setHeader(name, value);
+    },
+    status(statusCode) {
+      this.statusCode = statusCode;
+      return this;
+    },
+    json(body) {
+      sendJson(response, this.statusCode || 200, body);
+      return this;
+    }
+  };
+  await handleStudyRequest({
+    method: request.method,
+    body: data,
+    headers: request.headers,
+    socket: request.socket
+  }, adapter, { action, kind });
 }
 
 function validateMessages(messages) {
@@ -344,6 +377,38 @@ async function handleSummary(request, response, apiKey, model) {
   }
 }
 
+async function handleMindmap(request, response, apiKey, model) {
+  if (request.method !== 'POST') {
+    response.setHeader('Allow', 'POST');
+    sendJson(response, 405, { error: 'Método não permitido.' });
+    return;
+  }
+
+  let data;
+  try {
+    data = await readJsonRequest(request);
+  } catch (error) {
+    sendJson(response, error.statusCode || 400, { error: error.message || 'Pedido inválido.' });
+    return;
+  }
+
+  const inputError = validateMindmapInput(data);
+  if (inputError) {
+    sendJson(response, 400, { error: inputError });
+    return;
+  }
+
+  try {
+    const mindmap = await generateMindmap(data, apiKey, model);
+    sendJson(response, 200, { success: true, data: mindmap });
+  } catch (error) {
+    console.error('Falha ao gerar mapa mental:', error?.message || error);
+    sendJson(response, error.statusCode || 502, {
+      error: error.message || 'Não foi possível gerar o mapa mental.'
+    });
+  }
+}
+
 function serveStatic(request, response) {
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     response.writeHead(405, { Allow: 'GET, HEAD' });
@@ -368,7 +433,19 @@ function serveStatic(request, response) {
     '/disgner/king.css': ['disgner/king.css', 'text/css; charset=utf-8'],
     '/ferramentas/resumos/resumo.html': ['ferramentas/resumos/resumo.html', 'text/html; charset=utf-8'],
     '/ferramentas/resumos/resumo.css': ['ferramentas/resumos/resumo.css', 'text/css; charset=utf-8'],
-    '/ferramentas/resumos/resumo.js': ['ferramentas/resumos/resumo.js', 'text/javascript; charset=utf-8']
+    '/ferramentas/resumos/resumo.js': ['ferramentas/resumos/resumo.js', 'text/javascript; charset=utf-8'],
+    '/ferramentas/mapas-mentais/mapa.html': ['ferramentas/mapas-mentais/mapa.html', 'text/html; charset=utf-8'],
+    '/ferramentas/mapas-mentais/mapa.css': ['ferramentas/mapas-mentais/mapa.css', 'text/css; charset=utf-8'],
+    '/ferramentas/mapas-mentais/mapa.js': ['ferramentas/mapas-mentais/mapa.js', 'text/javascript; charset=utf-8'],
+    '/ferramentas/exercicios-avaliacoes/exercicios.html': ['ferramentas/exercicios-avaliacoes/exercicios.html', 'text/html; charset=utf-8'],
+    '/ferramentas/exercicios-avaliacoes/exercicios.css': ['ferramentas/exercicios-avaliacoes/exercicios.css', 'text/css; charset=utf-8'],
+    '/ferramentas/exercicios-avaliacoes/exercicios.js': ['ferramentas/exercicios-avaliacoes/exercicios.js', 'text/javascript; charset=utf-8'],
+    '/ferramentas/exercicios-avaliacoes/avaliacao.html': ['ferramentas/exercicios-avaliacoes/avaliacao.html', 'text/html; charset=utf-8'],
+    '/ferramentas/exercicios-avaliacoes/avaliacao.css': ['ferramentas/exercicios-avaliacoes/avaliacao.css', 'text/css; charset=utf-8'],
+    '/ferramentas/exercicios-avaliacoes/avaliacao.js': ['ferramentas/exercicios-avaliacoes/avaliacao.js', 'text/javascript; charset=utf-8'],
+    '/ferramentas/exercicios-avaliacoes/quiz-ui.js': ['ferramentas/exercicios-avaliacoes/quiz-ui.js', 'text/javascript; charset=utf-8'],
+    '/ferramentas/exercicios-avaliacoes/reference-upload.js': ['ferramentas/exercicios-avaliacoes/reference-upload.js', 'text/javascript; charset=utf-8'],
+    '/ferramentas/exercicios-avaliacoes/resultados.js': ['ferramentas/exercicios-avaliacoes/resultados.js', 'text/javascript; charset=utf-8']
   };
   const file = files[pathname];
   if (!file) {
@@ -452,6 +529,84 @@ function iniciarServidor() {
       }
       handleSummary(request, response, apiKey, model).catch((error) => {
         console.error('Erro inesperado na rota de resumos:', error?.message || error);
+        if (!response.headersSent) {
+          sendJson(response, 500, { error: 'Ocorreu um erro interno no servidor.' });
+        }
+      });
+      return;
+    }
+    const studyRoute = {
+      '/api/study/exercises/generate': { action: 'generate', kind: 'exercise' },
+      '/api/study/exercises/grade': { action: 'grade', kind: 'exercise' },
+      '/api/study/assessment/generate': { action: 'generate', kind: 'assessment' },
+      '/api/study/assessment/grade': { action: 'grade', kind: 'assessment' }
+    }[pathname];
+    if (studyRoute) {
+      if (!applyCors(request, response, allowedOrigins)) return;
+      if (request.method === 'OPTIONS') {
+        response.writeHead(204);
+        response.end();
+        return;
+      }
+      if (request.method !== 'POST') {
+        response.setHeader('Allow', 'POST, OPTIONS');
+        sendJson(response, 405, { error: 'Método não permitido.' });
+        return;
+      }
+      handleLocalStudyRequest(request, response, studyRoute.action, studyRoute.kind).catch((error) => {
+        console.error('Erro inesperado na rota de estudo:', error?.message || error);
+        if (!response.headersSent) sendJson(response, 500, { error: 'Ocorreu um erro interno no servidor.' });
+      });
+      return;
+    }
+    if (pathname === '/api/study/upload') {
+      if (!applyCors(request, response, allowedOrigins)) return;
+      if (request.method === 'OPTIONS') {
+        response.writeHead(204);
+        response.end();
+        return;
+      }
+      const adapter = {
+        setHeader(name, value) {
+          response.setHeader(name, value);
+        },
+        status(statusCode) {
+          this.statusCode = statusCode;
+          return this;
+        },
+        json(body) {
+          sendJson(response, this.statusCode || 200, body);
+          return this;
+        }
+      };
+      handleReferenceUpload({
+        method: request.method,
+        headers: request.headers,
+        socket: request.socket,
+        on: request.on.bind(request),
+        pipe: request.pipe.bind(request),
+        unpipe: request.unpipe.bind(request),
+        resume: request.resume.bind(request)
+      }, adapter).catch((error) => {
+        console.error('Erro inesperado no upload de referência:', error?.message || error);
+        if (!response.headersSent) sendJson(response, 500, { error: 'Não foi possível processar o ficheiro.' });
+      });
+      return;
+    }
+    if (pathname === '/api/study/mindmap') {
+      if (!applyCors(request, response, allowedOrigins)) return;
+      if (request.method === 'OPTIONS') {
+        response.writeHead(204);
+        response.end();
+        return;
+      }
+      if (request.method !== 'POST') {
+        response.setHeader('Allow', 'POST, OPTIONS');
+        sendJson(response, 405, { error: 'Método não permitido.' });
+        return;
+      }
+      handleMindmap(request, response, apiKey, model).catch((error) => {
+        console.error('Erro inesperado na rota de mapas mentais:', error?.message || error);
         if (!response.headersSent) {
           sendJson(response, 500, { error: 'Ocorreu um erro interno no servidor.' });
         }
