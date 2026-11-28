@@ -1,10 +1,10 @@
-const { generateMindmap, validateInput } = require('../../backend/study/mindmap');
+const { generateMindmap, validateInput } = require('../../study/mindmap');
 const {
   consumeAiMessage,
   saveStudyMaterial,
   sendHttpError,
   verifyAccessToken
-} = require('../../backend/supabase');
+} = require('../../supabase');
 const MAX_REQUEST_BYTES = 64 * 1024;
 
 module.exports = async function handler(req, res) {

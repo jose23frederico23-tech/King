@@ -548,7 +548,7 @@ function iniciarServidor() {
         response.end();
         return;
       }
-      handleLocalApiRequest(require('../api/chat'), request, response).catch((error) => {
+      handleLocalApiRequest(require('./routes/chat'), request, response).catch((error) => {
         console.error('Erro inesperado na rota de chat:', error?.message || error);
         if (!response.headersSent) {
           sendJson(response, 500, { error: 'Ocorreu um erro interno no servidor.' });
@@ -563,7 +563,7 @@ function iniciarServidor() {
         response.end();
         return;
       }
-      handleLocalApiRequest(require('../api/study/summary'), request, response).catch((error) => {
+      handleLocalApiRequest(require('./routes/study/summary'), request, response).catch((error) => {
         console.error('Erro inesperado na rota de resumos:', error?.message || error);
         if (!response.headersSent) {
           sendJson(response, 500, { error: 'Ocorreu um erro interno no servidor.' });
@@ -578,19 +578,19 @@ function iniciarServidor() {
         response.end();
         return;
       }
-      handleLocalApiRequest(require('../api/study/mindmap'), request, response).catch((error) => {
+      handleLocalApiRequest(require('./routes/study/mindmap'), request, response).catch((error) => {
         console.error('Erro inesperado na rota de mapas mentais:', error?.message || error);
         if (!response.headersSent) sendJson(response, 500, { error: 'Ocorreu um erro interno no servidor.' });
       });
       return;
     }
     const accountRoutes = {
-      '/api/auth/config': require('../api/auth/config'),
-      '/api/profile': require('../api/profile'),
-      '/api/conversations': require('../api/conversations'),
-      '/api/messages': require('../api/messages'),
-      '/api/assessments': require('../api/assessments'),
-      '/api/materials': require('../api/materials')
+      '/api/auth/config': require('./routes/auth/config'),
+      '/api/profile': require('./routes/profile'),
+      '/api/conversations': require('./routes/conversations'),
+      '/api/messages': require('./routes/messages'),
+      '/api/assessments': require('./routes/assessments'),
+      '/api/materials': require('./routes/materials')
     };
     if (accountRoutes[pathname]) {
       handleLocalApiRequest(accountRoutes[pathname], request, response).catch((error) => {

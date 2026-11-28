@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { validateInput, validateMindmap } = require('./mindmap');
-const mindmapHandler = require('../../api/study/mindmap');
+const mindmapHandler = require('../routes/study/mindmap');
 
 test('accepts a topic with optional reference text and variable branches', () => {
   assert.equal(validateInput({

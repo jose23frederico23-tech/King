@@ -3,7 +3,7 @@ const {
   sendHttpError,
   supabaseRest,
   verifyAccessToken
-} = require('../backend/supabase');
+} = require('../supabase');
 
 const MATERIAL_TYPES = new Set(['summary', 'mindmap', 'reference']);
 const MAX_CONTENT_LENGTH = 60 * 1024;

@@ -2,7 +2,7 @@ const {
   sendHttpError,
   supabaseRest,
   verifyAccessToken
-} = require('../backend/supabase');
+} = require('../supabase');
 
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');

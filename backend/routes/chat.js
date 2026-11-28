@@ -8,7 +8,7 @@ const {
   saveConversationMessage,
   sendHttpError,
   verifyAccessToken
-} = require('../backend/supabase');
+} = require('../supabase');
 
 const MAX_REQUEST_BYTES = 64 * 1024;
 const MAX_HISTORY_MESSAGES = 21;

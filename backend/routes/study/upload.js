@@ -1,4 +1,4 @@
-const { handleReferenceUpload } = require('../../backend/study/reference-upload');
+const { handleReferenceUpload } = require('../../study/reference-upload');
 
 module.exports = handleReferenceUpload;
 module.exports.config = {

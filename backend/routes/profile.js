@@ -2,7 +2,7 @@ const {
   sendHttpError,
   supabaseRest,
   verifyAccessToken
-} = require('../backend/supabase');
+} = require('../supabase');
 
 function readBody(req) {
   let data = req.body;

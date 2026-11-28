@@ -1,4 +1,4 @@
-const { getSupabaseConfig, sendHttpError } = require('../../backend/supabase');
+const { getSupabaseConfig, sendHttpError } = require('../../supabase');
 
 module.exports = function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');

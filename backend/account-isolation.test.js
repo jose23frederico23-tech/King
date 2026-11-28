@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const conversationsHandler = require('../api/conversations');
-const messagesHandler = require('../api/messages');
+const conversationsHandler = require('./routes/conversations');
+const messagesHandler = require('./routes/messages');
 const { saveConversationMessage } = require('./supabase');
 
 function createResponse() {
