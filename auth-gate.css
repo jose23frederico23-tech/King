@@ -1,0 +1,3 @@
+html.auth-pending body {
+  visibility: hidden;
+}

@@ -1,5 +1,14 @@
 
 const GROQ_CHAT_URL = 'https://api.groq.com/openai/v1/chat/completions';
+const {
+  consumeAiMessage,
+  createConversation,
+  findOwnedConversation,
+  loadConversationMessages,
+  saveConversationMessage,
+  sendHttpError,
+  verifyAccessToken
+} = require('../backend/supabase');
 
 const MAX_REQUEST_BYTES = 64 * 1024;
 const MAX_HISTORY_MESSAGES = 21;
@@ -76,6 +85,11 @@ function validateMessages(messages) {
   return { messages: contents };
 }
 
+function validConversationId(value) {
+  return typeof value === 'string' &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -125,6 +139,18 @@ module.exports = async function handler(req, res) {
     });
   }
 
+  let user;
+  try {
+    user = await verifyAccessToken(req);
+  } catch (error) {
+    return sendHttpError(res, error);
+  }
+
+  const question = validation.messages[validation.messages.length - 1].content;
+  if (data.conversationId !== undefined && !validConversationId(data.conversationId)) {
+    return res.status(400).json({ error: 'A conversa indicada é inválida.' });
+  }
+
   const apiKey = (process.env.LordIA || process.env.GROQ_API_KEY || process.env.GROQ_API || '').trim();
   const model = (process.env.GROQ_MODEL || 'openai/gpt-oss-20b').trim();
 
@@ -142,6 +168,27 @@ module.exports = async function handler(req, res) {
   }
 
   try {
+    let conversation;
+    let history = [];
+    if (data.conversationId) {
+      conversation = await findOwnedConversation(user, data.conversationId);
+      if (!conversation) {
+        return res.status(404).json({ error: 'A conversa não existe ou não te pertence.' });
+      }
+      history = (await loadConversationMessages(user, data.conversationId))
+        .slice(-MAX_HISTORY_MESSAGES + 1)
+        .map((message) => ({ role: message.role, content: message.content }));
+    }
+
+    const historyValidation = validateMessages([
+      ...history,
+      { role: 'user', content: question }
+    ]);
+    if (historyValidation.error) {
+      return res.status(400).json({ error: historyValidation.error });
+    }
+
+    await consumeAiMessage(user, 'chat');
     const result = await fetch(GROQ_CHAT_URL, {
       method: 'POST',
       headers: {
@@ -152,7 +199,7 @@ module.exports = async function handler(req, res) {
         model,
         messages: [
           { role: 'system', content: INSTRUCAO_KING },
-          ...validation.messages
+          ...historyValidation.messages
         ]
       })
     });
@@ -187,7 +234,16 @@ module.exports = async function handler(req, res) {
       });
     }
 
-    return res.status(200).json({ answer });
+    if (!conversation) {
+      conversation = await createConversation(user, question.slice(0, 100));
+    }
+    const userMessage = await saveConversationMessage(user, conversation.id, 'user', question);
+    const assistantMessage = await saveConversationMessage(user, conversation.id, 'assistant', answer);
+    return res.status(200).json({
+      answer,
+      conversationId: conversation.id,
+      messages: [userMessage, assistantMessage]
+    });
 
   } catch (error) {
     console.error('Falha ao contactar a Groq:', error?.message || error);

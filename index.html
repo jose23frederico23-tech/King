@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#f7f8fa" />
     <title>King — O teu espaço para pensar</title>
+    <script>document.documentElement.classList.add('auth-pending');</script>
+    <link rel="stylesheet" href="/auth-gate.css" />
     <link rel="stylesheet" href="disgner/king.css" />
   </head>
   <body>
@@ -32,20 +34,8 @@
         </label>
 
         <div class="sidebar-section-label">Recentes</div>
-        <nav class="recent-list" aria-label="Conversas recentes">
-          <button type="button" class="recent-item" data-prompt="Ajuda-me a organizar as minhas ideias para esta semana.">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 5.5v15" /></svg>
-            <span>Organizar a semana</span>
-          </button>
-          <button type="button" class="recent-item" data-prompt="Explica-me os fundamentos de programação de forma simples.">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 8-4 4 4 4m8-8 4 4-4 4m-3-11-2 14" /></svg>
-            <span>Fundamentos de programação</span>
-          </button>
-          <button type="button" class="recent-item" data-prompt="Ajuda-me a criar um plano de estudo realista.">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2" /><path d="M8 3v4m8-4v4M4 10h16m-11 4h2m3 0h2m-7 3h2" /></svg>
-            <span>Plano de estudo</span>
-          </button>
-        </nav>
+        <div class="recent-list" id="recentConversations" aria-label="Conversas recentes"></div>
+        <p class="conversation-history-empty" id="conversationHistoryEmpty">As tuas conversas guardadas vão aparecer aqui.</p>
 
         <div class="sidebar-bottom">
           <button class="sidebar-link" id="capabilitiesButton" type="button">
@@ -61,11 +51,11 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z" /></svg>
             <span>Modo escuro</span>
           </button>
-          <div class="user-card">
-            <span class="user-avatar" aria-hidden="true">K</span>
-            <span class="user-details"><strong>King</strong><small>O teu assistente</small></span>
-            <span class="user-status" aria-label="Disponível"></span>
-          </div>
+          <button class="user-card" id="profileButton" type="button" aria-label="Abrir perfil e definições">
+            <span class="user-avatar" id="userAvatar" aria-hidden="true">U</span>
+            <span class="user-details"><strong id="userDisplayName">A tua conta</strong><small id="userDisplayEmail">Perfil e definições</small></span>
+          </button>
+          <button class="sidebar-link logout-link" id="logoutButton" type="button">Terminar sessão</button>
         </div>
       </aside>
 
@@ -264,6 +254,49 @@
         </section>
       </main>
     </div>
+    <div class="account-overlay hidden" id="accountOverlay">
+      <section class="account-dialog" role="dialog" aria-modal="true" aria-labelledby="accountTitle">
+        <header class="account-dialog-heading">
+          <div><p class="eyebrow">A TUA CONTA</p><h2 id="accountTitle">Perfil e definições</h2></div>
+          <button class="icon-button" id="closeAccount" type="button" aria-label="Fechar perfil">×</button>
+        </header>
+        <div class="account-identity">
+          <p><strong>Email</strong><span id="profileEmail">A carregar…</span></p>
+          <p><strong>UID</strong><code id="profileUid">A carregar…</code></p>
+          <p><strong>Registado em</strong><span id="profileCreated">A carregar…</span></p>
+        </div>
+        <p class="account-message" id="accountMessage" role="status" aria-live="polite"></p>
+        <form class="account-form" id="profileNameForm">
+          <h3>Alterar nome</h3>
+          <label for="profileName">Nome completo</label>
+          <input id="profileName" name="full_name" type="text" minlength="2" maxlength="120" required />
+          <button class="btn primary" type="submit">Guardar nome</button>
+        </form>
+        <form class="account-form" id="profileEmailForm">
+          <h3>Alterar email</h3>
+          <label for="newEmail">Novo email</label>
+          <input id="newEmail" name="email" type="email" autocomplete="email" required maxlength="254" />
+          <label for="emailCurrentPassword">Confirma a senha atual</label>
+          <input id="emailCurrentPassword" name="currentPassword" type="password" autocomplete="current-password" required />
+          <button class="btn secondary" type="submit">Atualizar email</button>
+        </form>
+        <form class="account-form" id="profilePasswordForm">
+          <h3>Alterar senha</h3>
+          <label for="passwordCurrentPassword">Senha atual</label>
+          <input id="passwordCurrentPassword" name="currentPassword" type="password" autocomplete="current-password" required />
+          <label for="newPassword">Nova senha</label>
+          <input id="newPassword" name="password" type="password" autocomplete="new-password" minlength="8" required />
+          <label for="confirmNewPassword">Confirmar nova senha</label>
+          <input id="confirmNewPassword" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" required />
+          <p class="password-help">Mínimo de 8 caracteres, com pelo menos um número e um carácter especial.</p>
+          <button class="btn secondary" type="submit">Atualizar senha</button>
+        </form>
+        <button class="btn secondary" id="profileLogoutButton" type="button">Terminar sessão</button>
+      </section>
+    </div>
+    <script src="/auth.js"></script>
+    <script src="/auth-cache.js"></script>
     <script src="backend/king.js"></script>
+    <script src="/profile-ui.js"></script>
   </body>
 </html>

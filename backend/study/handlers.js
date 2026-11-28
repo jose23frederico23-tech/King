@@ -7,6 +7,13 @@ const {
 } = require('./exercises');
 const { allowStudyRequest } = require('./rate-limit');
 const { readSessionToken } = require('./session');
+const {
+  consumeAiMessage,
+  findAssessmentAttempt,
+  saveAssessmentAttempt,
+  sendHttpError,
+  verifyAccessToken
+} = require('../supabase');
 
 const MAX_REQUEST_BYTES = MAX_ANSWERS_BODY_BYTES;
 
@@ -46,6 +53,13 @@ async function handleStudyRequest(req, res, { action, kind }) {
     return res.status(429).json({ error: 'Atingiste o limite temporário de pedidos. Tenta novamente mais tarde.' });
   }
 
+  let user;
+  try {
+    user = await verifyAccessToken(req);
+  } catch (error) {
+    return sendHttpError(res, error);
+  }
+
   const apiKey = (process.env.LordIA || process.env.GROQ_API_KEY || process.env.GROQ_API || '').trim();
   const model = (process.env.GROQ_MODEL || 'openai/gpt-oss-20b').trim();
   if (!apiKey) {
@@ -60,6 +74,7 @@ async function handleStudyRequest(req, res, { action, kind }) {
     if (action === 'generate') {
       const inputError = validateGenerationInput(data, kind);
       if (inputError) return res.status(400).json({ error: inputError });
+      await consumeAiMessage(user, `${kind}_generation`);
       const result = await generateStudySession(data, kind, apiKey, model);
       return res.status(200).json({ success: true, data: result });
     }
@@ -68,7 +83,26 @@ async function handleStudyRequest(req, res, { action, kind }) {
       const inputError = validateGradeInput(data, kind);
       if (inputError) return res.status(400).json({ error: inputError });
       const session = readSessionToken(data.sessionToken, apiKey, kind);
+      if (kind === 'assessment') {
+        const existing = await findAssessmentAttempt(user, session.id);
+        if (existing?.corrections && typeof existing.corrections === 'object') {
+          return res.status(200).json({ success: true, data: existing.corrections });
+        }
+      }
+      await consumeAiMessage(user, `${kind}_grading`);
       const result = await gradeSessionRequest(session, data, apiKey, model);
+      if (kind === 'assessment') {
+        await saveAssessmentAttempt(user, {
+          id: session.id,
+          title: session.title,
+          startedAt: new Date(session.issuedAt).toISOString(),
+          questions: session.questions.map(({ id, type, question, topicTag, options, points }) => ({
+            id, type, question, topicTag, options, points
+          })),
+          answers: data.answers,
+          result
+        });
+      }
       return res.status(200).json({ success: true, data: result });
     }
 

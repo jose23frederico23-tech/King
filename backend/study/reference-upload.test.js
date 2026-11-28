@@ -98,7 +98,8 @@ function createMultipartRequest(filename, fileBuffer) {
   request.method = 'POST';
   request.headers = {
     'content-type': `multipart/form-data; boundary=${boundary}`,
-    'content-length': String(body.length)
+    'content-length': String(body.length),
+    authorization: 'Bearer test-access-token'
   };
   request.socket = { remoteAddress: 'reference-upload-test' };
   return request;
@@ -122,12 +123,31 @@ function createResponse() {
 }
 
 test('multipart text upload extracts UTF-8 and returns only bounded reference text', async () => {
+  const originalFetch = global.fetch;
+  const originalSupabaseUrl = process.env.SUPABASE_URL;
+  const originalSupabaseAnonKey = process.env.SUPABASE_ANON_KEY;
   const text = Buffer.from('Fotossíntese: plantas transformam luz em energia.', 'utf8');
   const response = createResponse();
-  await handleReferenceUpload(
-    createMultipartRequest('apontamentos.txt', text),
-    response
-  );
+  global.fetch = async (url) => {
+    if (url.endsWith('/auth/v1/user')) {
+      return { ok: true, status: 200, async text() { return JSON.stringify({ id: 'user-test', email: 'test@example.com' }); } };
+    }
+    return { ok: true, status: 201, async text() { return JSON.stringify([{ id: 'material-test' }]); } };
+  };
+  process.env.SUPABASE_URL = 'https://unit-test.supabase.co';
+  process.env.SUPABASE_ANON_KEY = 'test-anon-key';
+  try {
+    await handleReferenceUpload(
+      createMultipartRequest('apontamentos.txt', text),
+      response
+    );
+  } finally {
+    global.fetch = originalFetch;
+    if (originalSupabaseUrl === undefined) delete process.env.SUPABASE_URL;
+    else process.env.SUPABASE_URL = originalSupabaseUrl;
+    if (originalSupabaseAnonKey === undefined) delete process.env.SUPABASE_ANON_KEY;
+    else process.env.SUPABASE_ANON_KEY = originalSupabaseAnonKey;
+  }
 
   assert.equal(response.statusCode, 200);
   assert.equal(response.body.data.filename, 'apontamentos.txt');

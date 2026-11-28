@@ -1,4 +1,10 @@
 const { generateMindmap, validateInput } = require('../../backend/study/mindmap');
+const {
+  consumeAiMessage,
+  saveStudyMaterial,
+  sendHttpError,
+  verifyAccessToken
+} = require('../../backend/supabase');
 const MAX_REQUEST_BYTES = 64 * 1024;
 
 module.exports = async function handler(req, res) {
@@ -28,6 +34,13 @@ module.exports = async function handler(req, res) {
   const inputError = validateInput(data);
   if (inputError) return res.status(400).json({ error: inputError });
 
+  let user;
+  try {
+    user = await verifyAccessToken(req);
+  } catch (error) {
+    return sendHttpError(res, error);
+  }
+
   const apiKey = (process.env.LordIA || process.env.GROQ_API_KEY || process.env.GROQ_API || '').trim();
   const model = (process.env.GROQ_MODEL || 'openai/gpt-oss-20b').trim();
   if (!apiKey) {
@@ -39,12 +52,22 @@ module.exports = async function handler(req, res) {
   }
 
   try {
+    await consumeAiMessage(user, 'mindmap');
+  } catch (error) {
+    return sendHttpError(res, error);
+  }
+
+  try {
     const mindmap = await generateMindmap(data, apiKey, model);
+    await saveStudyMaterial(user, {
+      title: mindmap.title,
+      materialType: 'mindmap',
+      subject: data.topic.trim(),
+      content: JSON.stringify(mindmap)
+    });
     return res.status(200).json({ success: true, data: mindmap });
   } catch (error) {
     console.error('Falha ao gerar mapa mental:', error?.message || error);
-    return res.status(error.statusCode || 502).json({
-      error: error.message || 'Não foi possível gerar o mapa mental.'
-    });
+    return sendHttpError(res, error);
   }
 };

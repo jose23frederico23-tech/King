@@ -2,6 +2,8 @@ let chatName = 'King';
 let historicoIA = [];
 let versaoConversa = 0;
 let currentMode = 'online';
+let currentConversationId = null;
+let recentConversations = [];
 const API_CHAT_URL ='/api/chat';
 const API_SUMMARY_URL = '/api/study/summary';
 
@@ -304,6 +306,232 @@ function ajustarCampo(campoPergunta) {
   campoPergunta.style.height = `${Math.min(campoPergunta.scrollHeight, 180)}px`;
 }
 
+async function refreshConversations() {
+  const list = document.getElementById('recentConversations');
+  const empty = document.getElementById('conversationHistoryEmpty');
+  if (!list || !window.KingAuth) return;
+  const session = await window.KingAuth.getSession();
+  if (!session?.user?.id) return;
+  try {
+    const response = await window.KingAuth.apiFetch('/api/conversations');
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'Não foi possível carregar as conversas.');
+    recentConversations = Array.isArray(data.conversations) ? data.conversations : [];
+    if (window.KingCache) {
+      for (const conversation of recentConversations) {
+        await window.KingCache.cacheConversation(session.user.id, conversation).catch((error) => {
+          console.error('Não foi possível guardar a conversa no cache:', error?.message || error);
+        });
+      }
+      const cached = await window.KingCache.getConversations(session.user.id).catch((error) => {
+        console.error('Não foi possível ler o cache de conversas:', error?.message || error);
+        return [];
+      });
+      const knownIds = new Set(recentConversations.map((conversation) => conversation.id));
+      recentConversations.push(...cached
+        .filter((conversation) => conversation.syncStatus !== 'synced' && !knownIds.has(conversation.id))
+        .map((conversation) => ({
+          id: conversation.id,
+          title: conversation.title,
+          updated_at: conversation.updatedAt,
+          syncStatus: conversation.syncStatus
+        })));
+    }
+    renderRecentConversations(list, empty);
+  } catch (error) {
+    console.error('Não foi possível sincronizar as conversas:', error?.message || error);
+    if (window.KingCache) {
+      const cached = await window.KingCache.getConversations(session.user.id).catch((cacheError) => {
+        console.error('Não foi possível ler o cache de conversas:', cacheError?.message || cacheError);
+        return [];
+      });
+      recentConversations = cached.map((conversation) => ({
+        id: conversation.id,
+        title: conversation.title,
+        updated_at: conversation.updatedAt,
+        syncStatus: conversation.syncStatus
+      }));
+      renderRecentConversations(list, empty);
+      if (recentConversations.length) return;
+    }
+    if (empty) {
+      empty.textContent = 'Não foi possível carregar o histórico. Tenta novamente mais tarde.';
+      empty.classList.remove('hidden');
+    }
+  }
+}
+
+function renderRecentConversations(list, empty) {
+    list.replaceChildren();
+    empty?.classList.toggle('hidden', recentConversations.length > 0);
+
+    recentConversations.forEach((conversation) => {
+      const item = document.createElement('div');
+      item.className = 'recent-conversation';
+      item.dataset.conversationId = conversation.id;
+      const open = document.createElement('button');
+      open.type = 'button';
+      open.className = 'recent-conversation-open';
+      open.title = conversation.title;
+      open.textContent = `${conversation.title || 'Nova conversa'}${conversation.syncStatus && conversation.syncStatus !== 'synced' ? ' · não sincronizada' : ''}`;
+      open.addEventListener('click', () => openSavedConversation(conversation.id));
+
+      const rename = document.createElement('button');
+      rename.type = 'button';
+      rename.className = 'recent-conversation-action';
+      rename.setAttribute('aria-label', `Alterar título: ${conversation.title}`);
+      rename.title = 'Alterar título';
+      rename.textContent = '…';
+      rename.addEventListener('click', async () => {
+        const title = prompt('Novo título da conversa:', conversation.title);
+        if (!title || !title.trim()) return;
+        const result = await window.KingAuth.apiFetch('/api/conversations', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: conversation.id, title: title.trim() })
+        });
+        const body = await result.json();
+        if (!result.ok) {
+          alert(body.error || 'Não foi possível alterar o título.');
+          return;
+        }
+        const session = await window.KingAuth.getSession();
+        await window.KingCache?.cacheConversation(session.user.id, body.conversation);
+        await refreshConversations();
+      });
+
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'recent-conversation-action';
+      remove.setAttribute('aria-label', `Eliminar conversa: ${conversation.title}`);
+      remove.title = 'Eliminar conversa';
+      remove.textContent = '×';
+      remove.addEventListener('click', async () => {
+        if (!confirm(`Eliminar a conversa "${conversation.title}"?`)) return;
+        const result = await window.KingAuth.apiFetch('/api/conversations', {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: conversation.id })
+        });
+        const body = await result.json();
+        if (!result.ok) {
+          alert(body.error || 'Não foi possível eliminar a conversa.');
+          return;
+        }
+        if (currentConversationId === conversation.id) startNewConversation();
+        const session = await window.KingAuth.getSession();
+        await window.KingCache?.deleteConversation(session.user.id, conversation.id);
+        await refreshConversations();
+      });
+      rename.classList.toggle('hidden', Boolean(conversation.syncStatus && conversation.syncStatus !== 'synced'));
+      remove.classList.toggle('hidden', Boolean(conversation.syncStatus && conversation.syncStatus !== 'synced'));
+      item.append(open, rename, remove);
+      list.append(item);
+    });
+    filterConversations();
+}
+
+function filterConversations() {
+  const query = document.querySelector('.conversation-search input')?.value.trim().toLocaleLowerCase() || '';
+  document.querySelectorAll('.recent-conversation').forEach((item) => {
+    const conversation = recentConversations.find((entry) => entry.id === item.dataset.conversationId);
+    item.classList.toggle('hidden', Boolean(query) && !String(conversation?.title || '').toLocaleLowerCase().includes(query));
+  });
+}
+
+async function openSavedConversation(conversationId) {
+  const version = ++versaoConversa;
+  const session = await window.KingAuth.getSession();
+  try {
+    let messages;
+    if (conversationId.startsWith('local-')) {
+      messages = await window.KingCache.getMessages(session.user.id, conversationId);
+    } else {
+      const response = await window.KingAuth.apiFetch(`/api/messages?conversationId=${encodeURIComponent(conversationId)}`);
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Não foi possível abrir a conversa.');
+      messages = Array.isArray(data.messages) ? data.messages : [];
+      for (const entry of messages) {
+        await window.KingCache?.cacheMessage(session.user.id, entry).catch((error) => {
+          console.error('Não foi possível guardar a mensagem no cache:', error?.message || error);
+        });
+      }
+    }
+    if (version !== versaoConversa) return;
+    currentConversationId = conversationId.startsWith('local-') ? null : conversationId;
+    historicoIA = [];
+    const target = document.getElementById('respostaIA');
+    target.replaceChildren();
+    messages.forEach((entry) => {
+      const role = entry.role === 'assistant' ? 'assistant' : 'user';
+      const message = criarMensagem(role);
+      if (role === 'assistant') {
+        acrescentarTextoFormatado(message.texto, entry.content);
+        acrescentarAcoes(message.corpo, entry.content);
+      } else {
+        message.texto.textContent = entry.content;
+      }
+      target.append(message.mensagem);
+      historicoIA.push({ role, content: entry.content });
+    });
+    historicoIA = historicoIA.slice(-20);
+    mostrarConversa();
+    document.getElementById('chatStage')?.scrollTo({ top: document.getElementById('chatStage').scrollHeight });
+  } catch (error) {
+    const cached = await window.KingCache?.getMessages(session.user.id, conversationId).catch((cacheError) => {
+      console.error('Não foi possível ler as mensagens guardadas:', cacheError?.message || cacheError);
+      return [];
+    });
+    if (cached?.length && version === versaoConversa) {
+      currentConversationId = conversationId.startsWith('local-') ? null : conversationId;
+      const target = document.getElementById('respostaIA');
+      target.replaceChildren();
+      cached.forEach((entry) => {
+        const role = entry.role === 'assistant' ? 'assistant' : 'user';
+        const bubble = criarMensagem(role);
+        if (role === 'assistant') {
+          acrescentarTextoFormatado(bubble.texto, entry.content);
+          acrescentarAcoes(bubble.corpo, entry.content);
+        } else {
+          bubble.texto.textContent = entry.content;
+        }
+        target.append(bubble.mensagem);
+        historicoIA.push({ role, content: entry.content });
+      });
+      historicoIA = historicoIA.slice(-20);
+      mostrarConversa();
+      return;
+    }
+    if (version === versaoConversa) alert(error.message || 'Não foi possível abrir a conversa.');
+  }
+}
+
+function startNewConversation() {
+  currentConversationId = null;
+  versaoConversa += 1;
+  historicoIA = [];
+  const botaoEnvio = document.getElementById('btn-IA');
+  if (botaoEnvio) botaoEnvio.disabled = false;
+  document.getElementById('respostaIA')?.replaceChildren();
+  document.getElementById('conversation')?.classList.add('hidden');
+  document.getElementById('welcomeScreen')?.classList.remove('hidden');
+  document.getElementById('toolWorkspace')?.classList.add('hidden');
+  document.getElementById('chatView')?.classList.remove('hidden');
+  const campoPergunta = document.getElementById('perguntaIA');
+  if (campoPergunta) {
+    campoPergunta.value = '';
+    ajustarCampo(campoPergunta);
+    campoPergunta.focus();
+  }
+}
+
+function createLocalId(prefix) {
+  const suffix = window.crypto?.randomUUID
+    ? window.crypto.randomUUID()
+    : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+  return `${prefix}-${suffix}`;
+}
+
 async function copiarTexto(texto, botao) {
   try {
     await navigator.clipboard.writeText(texto);
@@ -349,15 +577,38 @@ async function responderIA() {
   campoPergunta.value = '';
   ajustarCampo(campoPergunta);
 
+  let sessionUserId = null;
+  let temporaryConversationId = null;
+  let temporaryMessageId = null;
+  let conversationTitle = '';
   try {
+    const session = await window.KingAuth.getSession();
+    sessionUserId = session?.user?.id || null;
+    temporaryConversationId = currentConversationId || createLocalId('local');
+    temporaryMessageId = createLocalId('local-message');
+    conversationTitle = recentConversations.find((item) => item.id === currentConversationId)?.title || pergunta.slice(0, 100);
+    if (sessionUserId && window.KingCache) {
+      if (!currentConversationId) {
+        await window.KingCache.cacheConversation(sessionUserId, {
+          id: temporaryConversationId,
+          title: conversationTitle
+        }, 'pending').catch((error) => console.error('Não foi possível guardar a conversa pendente:', error?.message || error));
+      }
+      await window.KingCache.cacheMessage(sessionUserId, {
+        id: temporaryMessageId,
+        conversationId: temporaryConversationId,
+        role: 'user',
+        content: pergunta
+      }, 'pending').catch((error) => console.error('Não foi possível guardar a mensagem pendente:', error?.message || error));
+    }
     const mensagens = [
       ...historicoIA,
       { role: 'user', content: pergunta }
     ];
-    const requisicao = await fetch(API_CHAT_URL, {
+    const requisicao = await window.KingAuth.apiFetch(API_CHAT_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ messages: mensagens })
+      body: JSON.stringify({ messages: [{ role: 'user', content: pergunta }], conversationId: currentConversationId || undefined })
     });
     let dados;
     try {
@@ -380,10 +631,33 @@ async function responderIA() {
     acrescentarTextoFormatado(mensagemKing.texto, dados.answer);
     mensagemKing.texto.classList.add('response-arrived');
     acrescentarAcoes(mensagemKing.corpo, dados.answer);
+    currentConversationId = dados.conversationId;
     historicoIA = [
       ...mensagens,
       { role: 'assistant', content: dados.answer }
     ].slice(-20);
+    if (sessionUserId && window.KingCache) {
+      if (!currentConversationId || currentConversationId !== temporaryConversationId) {
+        await window.KingCache.deleteConversation(sessionUserId, temporaryConversationId).catch((error) => {
+          console.error('Não foi possível remover a conversa temporária do cache:', error?.message || error);
+        });
+      } else {
+        await window.KingCache.removeMessage(sessionUserId, temporaryMessageId).catch((error) => {
+          console.error('Não foi possível atualizar a mensagem do cache:', error?.message || error);
+        });
+      }
+      const savedConversation = recentConversations.find((item) => item.id === dados.conversationId);
+      await window.KingCache.cacheConversation(sessionUserId, {
+        id: dados.conversationId,
+        title: savedConversation?.title || conversationTitle
+      }).catch((error) => console.error('Não foi possível sincronizar a conversa no cache:', error?.message || error));
+      for (const entry of dados.messages || []) {
+        await window.KingCache.cacheMessage(sessionUserId, entry).catch((error) => {
+          console.error('Não foi possível sincronizar a mensagem no cache:', error?.message || error);
+        });
+      }
+    }
+    refreshConversations();
   } catch (erro) {
     if (versaoAtual !== versaoConversa) {
       return;
@@ -395,6 +669,24 @@ async function responderIA() {
     mensagemKing.texto.removeAttribute('aria-busy');
     mensagemKing.texto.classList.add('response-arrived');
     mensagemKing.texto.textContent = mensagem;
+    if (sessionUserId && temporaryMessageId && window.KingCache) {
+      await window.KingCache.removeMessage(sessionUserId, temporaryMessageId).catch((error) => {
+        console.error('Não foi possível atualizar a mensagem pendente:', error?.message || error);
+      });
+      await window.KingCache.cacheMessage(sessionUserId, {
+        id: temporaryMessageId,
+        conversationId: temporaryConversationId,
+        role: 'user',
+        content: pergunta
+      }, 'failed').catch((error) => console.error('Não foi possível marcar a mensagem como falhada:', error?.message || error));
+      if (temporaryConversationId?.startsWith('local-')) {
+        await window.KingCache.cacheConversation(sessionUserId, {
+          id: temporaryConversationId,
+          title: conversationTitle
+        }, 'failed').catch((error) => console.error('Não foi possível marcar a conversa como falhada:', error?.message || error));
+      }
+      refreshConversations();
+    }
   } finally {
     if (botao && versaoAtual === versaoConversa) {
       botao.disabled = false;
@@ -479,26 +771,20 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   const novaConversa = () => {
-    versaoConversa += 1;
-    historicoIA = [];
-    const botaoEnvio = document.getElementById('btn-IA');
-    if (botaoEnvio) {
-      botaoEnvio.disabled = false;
-    }
-    document.getElementById('respostaIA')?.replaceChildren();
-    document.getElementById('conversation')?.classList.add('hidden');
-    document.getElementById('welcomeScreen')?.classList.remove('hidden');
-    document.getElementById('toolWorkspace')?.classList.add('hidden');
-    document.getElementById('chatView')?.classList.remove('hidden');
-    if (campoPergunta) {
-      campoPergunta.value = '';
-      ajustarCampo(campoPergunta);
-      campoPergunta.focus();
-    }
+    startNewConversation();
     fecharMenu();
   };
   document.getElementById('newChatButton')?.addEventListener('click', novaConversa);
   document.getElementById('sidebarNewChat')?.addEventListener('click', novaConversa);
+  document.querySelector('.conversation-search input')?.addEventListener('input', filterConversations);
+  window.KingChat = {
+    refreshConversations,
+    openConversation: openSavedConversation,
+    newConversation: startNewConversation
+  };
+  window.KingAuth?.ready.then(refreshConversations).catch((error) => {
+    console.error('Não foi possível iniciar o histórico:', error?.message || error);
+  });
 
   document.querySelectorAll('[data-prompt]').forEach((botao) => {
     botao.addEventListener('click', () => {

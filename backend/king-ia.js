@@ -87,7 +87,7 @@ function applyCors(request, response, allowedOrigins) {
 
   response.setHeader('Access-Control-Allow-Origin', origin);
   response.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  response.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  response.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   response.setHeader('Access-Control-Max-Age', '600');
   return true;
 }
@@ -151,6 +151,48 @@ async function handleLocalStudyRequest(request, response, action, kind) {
     headers: request.headers,
     socket: request.socket
   }, adapter, { action, kind });
+}
+
+function createVercelResponseAdapter(response) {
+  return {
+    setHeader(name, value) {
+      response.setHeader(name, value);
+    },
+    status(statusCode) {
+      this.statusCode = statusCode;
+      return this;
+    },
+    json(body) {
+      sendJson(response, this.statusCode || 200, body);
+      return this;
+    },
+    end(body) {
+      response.writeHead(this.statusCode || 200);
+      response.end(body);
+      return this;
+    }
+  };
+}
+
+async function handleLocalApiRequest(handler, request, response) {
+  let body;
+  if (!['GET', 'HEAD', 'OPTIONS'].includes(request.method)) {
+    try {
+      body = await readJsonRequest(request, 128 * 1024);
+    } catch (error) {
+      sendJson(response, error.statusCode || 400, { error: error.message || 'Pedido inválido.' });
+      return;
+    }
+  }
+  const parsedUrl = new URL(request.url, 'http://localhost');
+  const query = Object.fromEntries(parsedUrl.searchParams.entries());
+  await handler({
+    method: request.method,
+    headers: request.headers,
+    body,
+    query,
+    socket: request.socket
+  }, createVercelResponseAdapter(response));
 }
 
 function validateMessages(messages) {
@@ -428,6 +470,13 @@ function serveStatic(request, response) {
   const files = {
     '/': ['index.html', 'text/html; charset=utf-8'],
     '/index.html': ['index.html', 'text/html; charset=utf-8'],
+    '/auth.js': ['auth.js', 'text/javascript; charset=utf-8'],
+    '/auth-cache.js': ['auth-cache.js', 'text/javascript; charset=utf-8'],
+    '/auth-gate.css': ['auth-gate.css', 'text/css; charset=utf-8'],
+    '/profile-ui.js': ['profile-ui.js', 'text/javascript; charset=utf-8'],
+    '/pages/login.html': ['pages/login.html', 'text/html; charset=utf-8'],
+    '/pages/login.css': ['pages/login.css', 'text/css; charset=utf-8'],
+    '/pages/login.js': ['pages/login.js', 'text/javascript; charset=utf-8'],
     '/backend/king.js': ['backend/king.js', 'text/javascript; charset=utf-8'],
     '/SQL/king.js': ['backend/king.js', 'text/javascript; charset=utf-8'],
     '/disgner/king.css': ['disgner/king.css', 'text/css; charset=utf-8'],
@@ -507,12 +556,7 @@ function iniciarServidor() {
         response.end();
         return;
       }
-      if (request.method !== 'POST') {
-        response.setHeader('Allow', 'POST, OPTIONS');
-        sendJson(response, 405, { error: 'Método não permitido.' });
-        return;
-      }
-      handleChat(request, response, apiKey, model).catch((error) => {
+      handleLocalApiRequest(require('../api/chat'), request, response).catch((error) => {
         console.error('Erro inesperado na rota de chat:', error?.message || error);
         if (!response.headersSent) {
           sendJson(response, 500, { error: 'Ocorreu um erro interno no servidor.' });
@@ -527,11 +571,39 @@ function iniciarServidor() {
         response.end();
         return;
       }
-      handleSummary(request, response, apiKey, model).catch((error) => {
+      handleLocalApiRequest(require('../api/study/summary'), request, response).catch((error) => {
         console.error('Erro inesperado na rota de resumos:', error?.message || error);
         if (!response.headersSent) {
           sendJson(response, 500, { error: 'Ocorreu um erro interno no servidor.' });
         }
+      });
+      return;
+    }
+    if (pathname === '/api/study/mindmap') {
+      if (!applyCors(request, response, allowedOrigins)) return;
+      if (request.method === 'OPTIONS') {
+        response.writeHead(204);
+        response.end();
+        return;
+      }
+      handleLocalApiRequest(require('../api/study/mindmap'), request, response).catch((error) => {
+        console.error('Erro inesperado na rota de mapas mentais:', error?.message || error);
+        if (!response.headersSent) sendJson(response, 500, { error: 'Ocorreu um erro interno no servidor.' });
+      });
+      return;
+    }
+    const accountRoutes = {
+      '/api/auth/config': require('../api/auth/config'),
+      '/api/profile': require('../api/profile'),
+      '/api/conversations': require('../api/conversations'),
+      '/api/messages': require('../api/messages'),
+      '/api/assessments': require('../api/assessments'),
+      '/api/materials': require('../api/materials')
+    };
+    if (accountRoutes[pathname]) {
+      handleLocalApiRequest(accountRoutes[pathname], request, response).catch((error) => {
+        console.error('Erro inesperado numa rota de conta:', error?.message || error);
+        if (!response.headersSent) sendJson(response, 500, { error: 'Ocorreu um erro interno no servidor.' });
       });
       return;
     }
@@ -590,26 +662,6 @@ function iniciarServidor() {
       }, adapter).catch((error) => {
         console.error('Erro inesperado no upload de referência:', error?.message || error);
         if (!response.headersSent) sendJson(response, 500, { error: 'Não foi possível processar o ficheiro.' });
-      });
-      return;
-    }
-    if (pathname === '/api/study/mindmap') {
-      if (!applyCors(request, response, allowedOrigins)) return;
-      if (request.method === 'OPTIONS') {
-        response.writeHead(204);
-        response.end();
-        return;
-      }
-      if (request.method !== 'POST') {
-        response.setHeader('Allow', 'POST, OPTIONS');
-        sendJson(response, 405, { error: 'Método não permitido.' });
-        return;
-      }
-      handleMindmap(request, response, apiKey, model).catch((error) => {
-        console.error('Erro inesperado na rota de mapas mentais:', error?.message || error);
-        if (!response.headersSent) {
-          sendJson(response, 500, { error: 'Ocorreu um erro interno no servidor.' });
-        }
       });
       return;
     }

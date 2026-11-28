@@ -23,7 +23,7 @@ export function bindReferenceFileUpload({ inputId, textareaId, statusId }) {
     try {
       const formData = new FormData();
       formData.append('file', file);
-      const response = await fetch('/api/study/upload', {
+      const response = await window.KingAuth.apiFetch('/api/study/upload', {
         method: 'POST',
         body: formData
       });

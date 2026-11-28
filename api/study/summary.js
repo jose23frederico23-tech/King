@@ -1,4 +1,10 @@
 const GROQ_CHAT_URL = 'https://api.groq.com/openai/v1/chat/completions';
+const {
+  consumeAiMessage,
+  saveStudyMaterial,
+  sendHttpError,
+  verifyAccessToken
+} = require('../../backend/supabase');
 const MAX_REQUEST_BYTES = 64 * 1024;
 
 const SUMMARY_SCHEMA = {
@@ -107,11 +113,23 @@ module.exports = async function handler(req, res) {
   const inputError = validateInput(data);
   if (inputError) return res.status(400).json({ error: inputError });
 
+  let user;
+  try {
+    user = await verifyAccessToken(req);
+  } catch (error) {
+    return sendHttpError(res, error);
+  }
+
   const apiKey = (process.env.LordIA || process.env.GROQ_API_KEY || process.env.GROQ_API || '').trim();
   const model = (process.env.GROQ_MODEL || 'openai/gpt-oss-20b').trim();
   if (!apiKey) {
     console.error('LordIA/GROQ_API_KEY não está configurada.');
     return res.status(500).json({ error: 'O serviço de resumos não está configurado corretamente.' });
+  }
+  try {
+    await consumeAiMessage(user, 'summary');
+  } catch (error) {
+    return sendHttpError(res, error);
   }
 
   const depthNames = { short: 'curto', medium: 'médio', complete: 'completo' };
@@ -173,6 +191,16 @@ module.exports = async function handler(req, res) {
     }
     if (!validateSummary(summary)) {
       return res.status(502).json({ error: 'A resposta do resumo estava incompleta.' });
+    }
+    try {
+      await saveStudyMaterial(user, {
+        title: summary.title,
+        materialType: 'summary',
+        subject: data.topic.trim(),
+        content: JSON.stringify(summary)
+      });
+    } catch (error) {
+      return sendHttpError(res, error);
     }
     return res.status(200).json({ success: true, data: summary });
   } catch (error) {

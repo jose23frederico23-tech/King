@@ -125,7 +125,7 @@ async function generateSummary(event) {
   setLoading(true);
 
   try {
-    const response = await fetch('/api/study/summary', {
+    const response = await window.KingAuth.apiFetch('/api/study/summary', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)

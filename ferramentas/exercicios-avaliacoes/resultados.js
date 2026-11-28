@@ -1,4 +1,3 @@
-const HISTORY_KEY = 'king.study.results.v1';
 const MAX_HISTORY = 30;
 
 function createText(tag, className, value) {
@@ -17,22 +16,47 @@ function formatDate(value) {
   }).format(date);
 }
 
-export function getStudyHistory() {
-  const stored = localStorage.getItem(HISTORY_KEY);
-  if (!stored) return [];
-  const history = JSON.parse(stored);
-  if (!Array.isArray(history)) throw new Error('O histórico guardado tem um formato inválido.');
-  return history.slice(0, MAX_HISTORY).filter((entry) => (
-    entry &&
+function isValidResult(entry) {
+  return entry &&
     typeof entry.title === 'string' &&
     typeof entry.subject === 'string' &&
     typeof entry.completedAt === 'string' &&
     Number.isFinite(entry.score) &&
-    Number.isFinite(entry.totalPoints)
-  ));
+    Number.isFinite(entry.totalPoints);
 }
 
-export function saveStudyResult(result) {
+export async function getStudyHistory() {
+  const session = await window.KingAuth.getSession();
+  const userId = session?.user?.id;
+  if (!userId) throw new Error('Inicia sessão para consultar o histórico.');
+  let localHistory = await window.KingCache.getStudyResults(userId);
+  try {
+    const response = await window.KingAuth.apiFetch('/api/assessments');
+    const data = await response.json();
+    if (!response.ok || !Array.isArray(data.results)) {
+      throw new Error(data.error || 'Não foi possível sincronizar o histórico de avaliações.');
+    }
+    for (const result of data.results) {
+      if (isValidResult(result)) await window.KingCache.cacheStudyResult(userId, result, 'synced');
+    }
+    localHistory = await window.KingCache.getStudyResults(userId);
+    const remoteIds = new Set(data.results.map((result) => result?.id));
+    const exercises = localHistory.filter((entry) => entry.kind === 'exercise');
+    const cachedAssessments = localHistory.filter((entry) => entry.kind === 'assessment' && !remoteIds.has(entry.id));
+    return [...data.results, ...exercises, ...cachedAssessments]
+      .filter(isValidResult)
+      .sort((a, b) => Date.parse(b.completedAt) - Date.parse(a.completedAt))
+      .slice(0, MAX_HISTORY);
+  } catch (error) {
+    if (localHistory.length) return localHistory.filter(isValidResult).slice(0, MAX_HISTORY);
+    throw error;
+  }
+}
+
+export async function saveStudyResult(result) {
+  const session = await window.KingAuth.getSession();
+  const userId = session?.user?.id;
+  if (!userId) throw new Error('Inicia sessão para guardar o resultado.');
   const record = {
     id: result.id,
     kind: result.kind,
@@ -51,8 +75,7 @@ export function saveStudyResult(result) {
     pointsToImprove: result.analysis.pointsToImprove,
     recommendations: result.analysis.recommendations
   };
-  const history = [record, ...getStudyHistory()].slice(0, MAX_HISTORY);
-  localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+  await window.KingCache.cacheStudyResult(userId, record, result.kind === 'assessment' ? 'synced' : 'local');
 }
 
 export function renderStudyHistory(container, history) {

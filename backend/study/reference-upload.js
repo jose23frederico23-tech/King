@@ -4,6 +4,7 @@ require('@napi-rs/canvas');
 const mammoth = require('mammoth');
 const { PDFParse } = require('pdf-parse');
 const { allowStudyRequest } = require('./rate-limit');
+const { saveStudyMaterial, verifyAccessToken } = require('../supabase');
 
 const MAX_FILE_BYTES = 4 * 1024 * 1024;
 const MAX_REQUEST_BYTES = MAX_FILE_BYTES + 64 * 1024;
@@ -180,8 +181,15 @@ async function handleReferenceUpload(req, res) {
   }
 
   try {
+    const user = await verifyAccessToken(req);
     const file = await readUpload(req);
     const extracted = await extractReferenceFile(file.filename, file.buffer);
+    await saveStudyMaterial(user, {
+      title: file.filename,
+      materialType: 'reference',
+      subject: '',
+      content: extracted.text
+    });
     return res.status(200).json({
       success: true,
       data: { filename: file.filename, ...extracted }

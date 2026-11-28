@@ -194,7 +194,7 @@ form.addEventListener('submit', async (event) => {
   generateButton.textContent = 'A preparar o mapa…';
   try {
     await mermaidPromise;
-    const response = await fetch(API_URL, {
+    const response = await window.KingAuth.apiFetch(API_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)

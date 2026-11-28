@@ -38,7 +38,7 @@ function showError(element, message) {
 }
 
 async function postJson(url, payload) {
-  const response = await fetch(url, {
+  const response = await window.KingAuth.apiFetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload)
@@ -53,11 +53,11 @@ async function postJson(url, payload) {
   return result.data;
 }
 
-function refreshHistory() {
+async function refreshHistory() {
   const message = document.getElementById('historyMessage');
   try {
     message.textContent = '';
-    renderStudyHistory(document.getElementById('historyList'), getStudyHistory());
+    renderStudyHistory(document.getElementById('historyList'), await getStudyHistory());
   } catch {
     message.textContent = 'Não foi possível ler o histórico local deste navegador.';
     document.getElementById('historyList').replaceChildren();
@@ -204,7 +204,7 @@ async function finishExerciseSet() {
       answers: finalAnswers
     });
     try {
-      saveStudyResult(result);
+      await saveStudyResult(result);
     } catch {
       document.getElementById('historyMessage').textContent =
         'O resultado foi apresentado, mas não foi possível guardá-lo no histórico deste navegador.';
