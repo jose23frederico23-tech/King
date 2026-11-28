@@ -61,7 +61,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         document.getElementById('loginEmail').value.trim(),
         document.getElementById('loginPassword').value
       );
-      window.location.replace('/');
+      window.location.replace('/app.html');
     } catch (error) {
       showMessage(message, error.message || 'Não foi possível iniciar sessão.', 'error');
     } finally {
@@ -91,7 +91,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     try {
       const result = await window.KingAuth.signUp({ fullName, email, password });
       if (result?.access_token) {
-        window.location.replace('/');
+        window.location.replace('/app.html');
       } else {
         showMessage(message, 'Conta criada. Confirma o teu email para poderes iniciar sessão.', 'success');
         signupForm.reset();
@@ -143,7 +143,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     try {
       await window.KingAuth.updatePassword(password);
       showMessage(message, 'Senha alterada. A entrar na tua conta…', 'success');
-      window.setTimeout(() => window.location.replace('/'), 700);
+      window.setTimeout(() => window.location.replace('/app.html'), 700);
     } catch (error) {
       showMessage(message, error.message || 'Não foi possível alterar a senha.', 'error');
     } finally {

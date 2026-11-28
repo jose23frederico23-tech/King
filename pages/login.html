@@ -3,93 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f4f6fb" />
+    <meta http-equiv="refresh" content="0;url=/" />
     <title>Entrar ou criar conta — KING</title>
-    <link rel="stylesheet" href="/pages/login.css" />
+    <script>
+      window.location.replace('/' + window.location.search + window.location.hash);
+    </script>
   </head>
-  <body data-auth-page="true">
-    <main class="auth-shell">
-      <aside class="auth-aside">
-        <a class="brand" href="/" aria-label="KING início">
-          <span class="brand-mark" aria-hidden="true">K</span>
-          <span>KING AI</span>
-        </a>
-        <div class="aside-copy">
-          <p class="aside-eyebrow">O TEU ESPAÇO PARA PENSAR</p>
-          <h1>Aprende, pensa e evolui.</h1>
-          <p>Entra na tua conta para continuares as conversas e manteres os teus materiais de estudo sincronizados.</p>
-        </div>
-        <p class="aside-foot">A tua conta. Os teus estudos. Em todos os teus dispositivos.</p>
-      </aside>
-
-      <section class="auth-main" aria-label="Autenticação">
-        <div class="auth-tabs" role="tablist" aria-label="Escolher ação">
-          <button class="auth-tab" id="loginTab" type="button" role="tab" aria-selected="true" aria-controls="loginPanel">Iniciar sessão</button>
-          <button class="auth-tab" id="signupTab" type="button" role="tab" aria-selected="false" aria-controls="signupPanel">Criar conta</button>
-        </div>
-
-        <form class="auth-form" id="loginPanel" aria-labelledby="loginTab">
-          <h2>Bem-vindo de volta</h2>
-          <p class="auth-description">Inicia sessão para acederes ao teu espaço KING.</p>
-          <label for="loginEmail">Email
-            <input id="loginEmail" name="email" type="email" autocomplete="email" required maxlength="254" />
-          </label>
-          <label class="password-field" for="loginPassword">Senha
-            <input id="loginPassword" name="password" type="password" autocomplete="current-password" required />
-            <button class="password-toggle" type="button" data-toggle-password="loginPassword" aria-label="Mostrar senha">Mostrar</button>
-          </label>
-          <div class="form-row"><button class="text-button" id="showRecovery" type="button">Esqueci-me da senha</button></div>
-          <p class="auth-message" id="loginMessage" role="status" aria-live="polite"></p>
-          <button class="auth-submit" type="submit">Iniciar sessão</button>
-        </form>
-
-        <form class="auth-form hidden" id="signupPanel" aria-labelledby="signupTab">
-          <h2>Criar a tua conta</h2>
-          <p class="auth-description">Guarda as tuas conversas e materiais com segurança.</p>
-          <label for="signupName">Nome completo
-            <input id="signupName" name="name" type="text" autocomplete="name" required minlength="2" maxlength="120" />
-          </label>
-          <label for="signupEmail">Email
-            <input id="signupEmail" name="email" type="email" autocomplete="email" required maxlength="254" />
-          </label>
-          <label class="password-field" for="signupPassword">Senha
-            <input id="signupPassword" name="password" type="password" autocomplete="new-password" required minlength="8" />
-            <button class="password-toggle" type="button" data-toggle-password="signupPassword" aria-label="Mostrar senha">Mostrar</button>
-          </label>
-          <p class="password-help">Mínimo de 8 caracteres, com pelo menos um número e um carácter especial.</p>
-          <p class="auth-message" id="signupMessage" role="status" aria-live="polite"></p>
-          <button class="auth-submit" type="submit">Criar conta</button>
-        </form>
-
-        <form class="auth-form hidden" id="recoveryPanel" aria-labelledby="recoveryHeading">
-          <h2 id="recoveryHeading">Recuperar senha</h2>
-          <p class="auth-description">Enviaremos um link para o email associado à tua conta.</p>
-          <label for="recoveryEmail">Email
-            <input id="recoveryEmail" name="email" type="email" autocomplete="email" required maxlength="254" />
-          </label>
-          <p class="auth-message" id="recoveryMessage" role="status" aria-live="polite"></p>
-          <button class="auth-submit" type="submit">Enviar link</button>
-          <div class="form-row"><button class="text-button" id="backToLogin" type="button">Voltar ao início de sessão</button></div>
-        </form>
-
-        <form class="auth-form hidden" id="resetPanel" aria-labelledby="resetHeading">
-          <h2 id="resetHeading">Definir nova senha</h2>
-          <p class="auth-description">Escolhe uma senha nova para proteger a tua conta.</p>
-          <label class="password-field" for="resetPassword">Nova senha
-            <input id="resetPassword" name="password" type="password" autocomplete="new-password" required minlength="8" />
-            <button class="password-toggle" type="button" data-toggle-password="resetPassword" aria-label="Mostrar senha">Mostrar</button>
-          </label>
-          <label class="password-field" for="confirmPassword">Confirmar nova senha
-            <input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" required minlength="8" />
-            <button class="password-toggle" type="button" data-toggle-password="confirmPassword" aria-label="Mostrar senha">Mostrar</button>
-          </label>
-          <p class="password-help">Mínimo de 8 caracteres, com pelo menos um número e um carácter especial.</p>
-          <p class="auth-message" id="resetMessage" role="status" aria-live="polite"></p>
-          <button class="auth-submit" type="submit">Guardar nova senha</button>
-        </form>
-      </section>
-    </main>
-    <script src="/auth.js"></script>
-    <script src="/pages/login.js"></script>
+  <body>
+    <p>A página de autenticação mudou. <a href="/">Continuar para o KING</a></p>
   </body>
 </html>

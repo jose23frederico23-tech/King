@@ -470,6 +470,7 @@ function serveStatic(request, response) {
   const files = {
     '/': ['index.html', 'text/html; charset=utf-8'],
     '/index.html': ['index.html', 'text/html; charset=utf-8'],
+    '/app.html': ['app.html', 'text/html; charset=utf-8'],
     '/auth.js': ['auth.js', 'text/javascript; charset=utf-8'],
     '/auth-cache.js': ['auth-cache.js', 'text/javascript; charset=utf-8'],
     '/auth-gate.css': ['auth-gate.css', 'text/css; charset=utf-8'],

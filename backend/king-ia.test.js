@@ -35,6 +35,22 @@ test('local server starts without Groq credentials', async () => {
     const response = await fetch(`http://127.0.0.1:${port}/health`);
     assert.equal(response.status, 200);
     assert.deepEqual(await response.json(), { status: 'ok' });
+
+    const loginResponse = await fetch(`http://127.0.0.1:${port}/`);
+    assert.equal(loginResponse.status, 200);
+    const loginHtml = await loginResponse.text();
+    assert.match(loginHtml, /data-auth-page="true"/);
+    assert.match(loginHtml, /id="loginPanel"/);
+
+    const appResponse = await fetch(`http://127.0.0.1:${port}/app.html`);
+    assert.equal(appResponse.status, 200);
+    const appHtml = await appResponse.text();
+    assert.match(appHtml, /id="appShell"/);
+    assert.match(appHtml, /src="\/auth\.js"/);
+
+    const legacyLoginResponse = await fetch(`http://127.0.0.1:${port}/pages/login.html`);
+    assert.equal(legacyLoginResponse.status, 200);
+    assert.match(await legacyLoginResponse.text(), /window\.location\.replace\('\/' \+ window\.location\.search \+ window\.location\.hash\)/);
   } finally {
     if (server?.listening) {
       await new Promise((resolve) => server.close(resolve));

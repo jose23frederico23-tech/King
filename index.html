@@ -2,301 +2,94 @@
 <html lang="pt-PT">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#f7f8fa" />
-    <title>King — O teu espaço para pensar</title>
-    <script>document.documentElement.classList.add('auth-pending');</script>
-    <link rel="stylesheet" href="/auth-gate.css" />
-    <link rel="stylesheet" href="disgner/king.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f4f6fb" />
+    <title>KING — Iniciar sessão ou criar conta</title>
+    <link rel="stylesheet" href="/pages/login.css" />
   </head>
-  <body>
-    <div class="app-shell" id="appShell">
-      <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
-      <aside class="sidebar" id="appSidebar" aria-label="Menu lateral" aria-hidden="true" inert>
-        <div class="sidebar-top">
-          <a class="brand sidebar-brand" href="#" aria-label="King, início">
-            <span class="brand-mark" aria-hidden="true">K</span>
-            <span>KING</span>
-          </a>
-          <button class="icon-button sidebar-close" id="sidebarClose" type="button" aria-label="Fechar menu">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
-          </button>
+  <body data-auth-page="true">
+    <main class="auth-shell">
+      <aside class="auth-aside">
+        <a class="brand" href="/" aria-label="KING início">
+          <span class="brand-mark" aria-hidden="true">K</span>
+          <span>KING AI</span>
+        </a>
+        <div class="aside-copy">
+          <p class="aside-eyebrow">O TEU ESPAÇO PARA PENSAR</p>
+          <h1>Aprende, pensa e evolui.</h1>
+          <p>Entra na tua conta para continuares as conversas e manteres os teus materiais de estudo sincronizados.</p>
         </div>
-
-        <button class="sidebar-new-chat" id="sidebarNewChat" type="button">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-          <span>Nova conversa</span>
-        </button>
-
-        <label class="conversation-search">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 4 4" /></svg>
-          <input type="search" placeholder="Pesquisar conversas" aria-label="Pesquisar conversas" />
-        </label>
-
-        <div class="sidebar-section-label">Recentes</div>
-        <div class="recent-list" id="recentConversations" aria-label="Conversas recentes"></div>
-        <p class="conversation-history-empty" id="conversationHistoryEmpty">As tuas conversas guardadas vão aparecer aqui.</p>
-
-        <div class="sidebar-bottom">
-          <button class="sidebar-link" id="capabilitiesButton" type="button">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 14 9l6 3-6 2-2 7-2-7-6-2 6-3z" /></svg>
-            <span>Capacidades do King</span>
-          </button>
-          <button class="sidebar-link offline-mode-link" id="offlineModeButton" type="button" aria-pressed="false">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2" /><path d="M8 21h8m-4-4v4m-9-8h18" /><path d="m8 8 3 3m0-3-3 3" /></svg>
-            <span>Modo Offline</span>
-            <span class="mode-indicator" aria-hidden="true"></span>
-          </button>
-          <button class="sidebar-link" id="themeToggle" type="button" aria-pressed="false">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z" /></svg>
-            <span>Modo escuro</span>
-          </button>
-          <button class="user-card" id="profileButton" type="button" aria-label="Abrir perfil e definições">
-            <span class="user-avatar" id="userAvatar" aria-hidden="true">U</span>
-            <span class="user-details"><strong id="userDisplayName">A tua conta</strong><small id="userDisplayEmail">Perfil e definições</small></span>
-          </button>
-          <button class="sidebar-link logout-link" id="logoutButton" type="button">Terminar sessão</button>
-        </div>
+        <p class="aside-foot">A tua conta. Os teus estudos. Em todos os teus dispositivos.</p>
       </aside>
 
-      <main class="main-area">
-        <header class="topbar">
-          <div class="topbar-start">
-            <button class="icon-button" id="menuToggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="appSidebar">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
-            </button>
-            <a class="brand topbar-brand" href="#" aria-label="King, início">
-              <span class="brand-mark" aria-hidden="true">K</span>
-              <span id="chatName">KING</span>
-            </a>
-            <span class="offline-status hidden" id="offlineStatus" role="status">
-              <span class="offline-status-dot" aria-hidden="true"></span>
-              MODO OFFLINE ATIVO
-            </span>
-          </div>
-          <div class="topbar-actions">
-            <button class="new-chat-button tools-button" id="toolsButton" type="button" aria-controls="toolWorkspace">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
-              <span>Ferramentas</span>
-            </button>
-            <button class="new-chat-button" id="newChatButton" type="button">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-              <span>Nova conversa</span>
-            </button>
-          </div>
-        </header>
-
-        <div class="chat-view" id="chatView">
-          <section class="chat-stage" id="chatStage" aria-label="Conversa com o King">
-            <section class="welcome-screen" id="welcomeScreen">
-              <div class="welcome-content">
-                <span class="welcome-mark" aria-hidden="true"><span>K</span></span>
-                <p class="eyebrow">O TEU ESPAÇO PARA PENSAR</p>
-                <h1>Em que estás a pensar?</h1>
-                <p class="welcome-description">Sou o King. Estou aqui para ajudar-te a aprender, pensar, criar e evoluir.</p>
-                <div class="suggestion-grid" aria-label="Sugestões para começar">
-                  <button class="suggestion-card" type="button" data-prompt="Quero aprender um conceito novo. Podes explicar-me de forma simples e ajudar-me a praticar?">
-                    <span class="suggestion-icon learning-icon" aria-hidden="true">
-                      <svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 5.5v15M8 7h8m-8 4h8" /></svg>
-                    </span>
-                    <span class="suggestion-copy"><strong>Aprendizagem</strong><span>Aprende novos conceitos e desenvolve as tuas habilidades.</span></span>
-                    <svg class="suggestion-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
-                  </button>
-                  <button class="suggestion-card" type="button" data-prompt="Estou a trabalhar num projeto de programação. Ajuda-me a explorar uma solução e explica o raciocínio.">
-                    <span class="suggestion-icon coding-icon" aria-hidden="true">
-                      <svg viewBox="0 0 24 24"><path d="m8 8-4 4 4 4m8-8 4 4-4 4m-3-11-2 14" /></svg>
-                    </span>
-                    <span class="suggestion-copy"><strong>Programação</strong><span>Explora código, resolve problemas e constrói projetos.</span></span>
-                    <svg class="suggestion-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
-                  </button>
-                  <button class="suggestion-card" type="button" data-prompt="Ajuda-me a organizar os meus objetivos e a criar pequenos hábitos para progredir.">
-                    <span class="suggestion-icon growth-icon" aria-hidden="true">
-                      <svg viewBox="0 0 24 24"><path d="M4 19V5m0 14h16M7 15l4-4 3 2 6-7m-5 0h5v5" /></svg>
-                    </span>
-                    <span class="suggestion-copy"><strong>Crescimento</strong><span>Organiza objetivos, desenvolve hábitos e melhora as tuas ideias.</span></span>
-                    <svg class="suggestion-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
-                  </button>
-                </div>
-              </div>
-            </section>
-            <section class="conversation hidden" id="conversation" aria-label="Mensagens">
-              <div class="conversation-messages" id="respostaIA" aria-live="polite"></div>
-            </section>
-          </section>
-
-          <div class="composer-area">
-            <form class="composer" id="composerForm">
-              <button class="composer-tool" type="button" aria-label="Adicionar anexo">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-              </button>
-              <textarea id="perguntaIA" rows="1" maxlength="4000" placeholder="Perguntar ao King" aria-label="Perguntar ao King"></textarea>
-              <button class="composer-tool mic-button" type="button" aria-label="Microfone">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3" /><path d="M5 11a7 7 0 0 0 14 0m-7 7v3m-4 0h8" /></svg>
-              </button>
-              <button class="send-button" id="btn-IA" type="submit" aria-label="Enviar mensagem">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6" /></svg>
-              </button>
-            </form>
-            <p class="composer-note">O King pode cometer erros. Confirma a informação importante.</p>
-          </div>
+      <section class="auth-main" aria-label="Autenticação">
+        <div class="auth-tabs" role="tablist" aria-label="Escolher ação">
+          <button class="auth-tab" id="loginTab" type="button" role="tab" aria-selected="true" aria-controls="loginPanel">Iniciar sessão</button>
+          <button class="auth-tab" id="signupTab" type="button" role="tab" aria-selected="false" aria-controls="signupPanel">Criar conta</button>
         </div>
 
-        <section class="tool-workspace hidden" id="toolWorkspace" aria-label="Capacidades do King">
-          <div class="tool-workspace-heading">
-            <button class="btn back-btn" id="backToChat" type="button">Voltar à conversa</button>
-            <span class="eyebrow">FERRAMENTAS DE ESTUDO</span>
-            <h1 id="toolWorkspaceTitle">Ferramentas do King</h1>
-            <p id="toolWorkspaceDescription">Recursos para te ajudar a aprender e crescer.</p>
-          </div>
-          <div class="offline-notice hidden" id="offlineNotice">
-            <span class="offline-notice-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M12 9v4m0 4h.01M10.3 3.9 2.8 17a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3l-7.5-13.1a2 2 0 0 0-3.4 0Z" /></svg>
-            </span>
-            <p><strong>Ferramentas locais disponíveis sem internet.</strong> O chatbot antigo em <code>py_modules/King.py</code> usa a API Gemini e precisa de ligação à internet e da chave <code>GEMINI_API_KEY</code>; por isso, as respostas de IA não estão disponíveis offline.</p>
-          </div>
-          <div class="menu-section" id="mainMenu">
-            <h2>Menu principal</h2>
-            <div class="button-grid">
-              <button id="studyToolsButton" class="btn primary" type="button"><span aria-hidden="true">✦</span> Ferramentas de estudo</button>
-              <button onclick="showCapacidades()" class="btn primary"><span aria-hidden="true">✦</span> Ver capacidades</button>
-              <button onclick="alterarNome()" class="btn secondary"><span aria-hidden="true">✎</span> Alterar nome do chat</button>
-            </div>
-          </div>
-          <div class="menu-section hidden" id="studyToolsMenu">
-            <h2>Ferramentas disponíveis</h2>
-            <div class="study-tools-grid">
-              <button class="study-tool-card available" id="openSummaries" type="button">
-                <span class="study-tool-icon" aria-hidden="true">✦</span>
-                <span class="study-tool-copy"><strong>Resumos inteligentes</strong><span>Transforma qualquer tema num resumo organizado, educativo e fácil de compreender.</span></span>
-                <span class="study-tool-status">Disponível</span>
-              </button>
-              <button class="study-tool-card available" id="openMindmaps" type="button">
-                <span class="study-tool-icon" aria-hidden="true">⌘</span>
-                <span class="study-tool-copy"><strong>Mapas mentais</strong><span>Organiza visualmente conceitos e ideias.</span></span>
-                <span class="study-tool-status">Disponível</span>
-              </button>
-              <article class="study-tool-card">
-                <span class="study-tool-icon" aria-hidden="true">▧</span>
-                <span class="study-tool-copy"><strong>Gerador de PDF</strong><span>Transforma materiais de estudo em documentos PDF.</span></span>
-                <span class="study-tool-status coming-soon">Em breve</span>
-              </article>
-              <article class="study-tool-card">
-                <span class="study-tool-icon" aria-hidden="true">▣</span>
-                <span class="study-tool-copy"><strong>Apresentações</strong><span>Cria apresentações escolares e académicas.</span></span>
-                <span class="study-tool-status coming-soon">Em breve</span>
-              </article>
-              <button class="study-tool-card available" id="openExercises" type="button">
-                <span class="study-tool-icon" aria-hidden="true">◫</span>
-                <span class="study-tool-copy"><strong>Exercícios</strong><span>Pratica qualquer matéria com correção e explicação personalizadas.</span></span>
-                <span class="study-tool-status">Disponível</span>
-              </button>
-              <button class="study-tool-card available" id="openAssessments" type="button">
-                <span class="study-tool-icon" aria-hidden="true">✓</span>
-                <span class="study-tool-copy"><strong>Testes e avaliações</strong><span>Realiza avaliações com temporizador, pontuação e análise detalhada.</span></span>
-                <span class="study-tool-status">Disponível</span>
-              </button>
-            </div>
-            <button id="backFromStudyTools" class="btn back-btn" type="button">Voltar</button>
-          </div>
-          <div class="menu-section hidden" id="summaryView">
-            <iframe id="summaryFrame" title="Resumos inteligentes" src="ferramentas/resumos/resumo.html"></iframe>
-          </div>
-          <div class="menu-section hidden" id="mindmapView">
-            <iframe id="mindmapFrame" title="Mapas mentais inteligentes" src="ferramentas/mapas-mentais/mapa.html"></iframe>
-          </div>
-          <div class="menu-section hidden" id="exercisesView">
-            <iframe id="exercisesFrame" title="Exercícios inteligentes" src="ferramentas/exercicios-avaliacoes/exercicios.html"></iframe>
-          </div>
-          <div class="menu-section hidden" id="assessmentView">
-            <iframe id="assessmentFrame" title="Avaliações inteligentes" src="ferramentas/exercicios-avaliacoes/avaliacao.html"></iframe>
-          </div>
-          <div class="menu-section hidden" id="capacidadesMenu">
-            <h2>As minhas capacidades</h2>
-            <div class="button-grid">
-              <button onclick="showHorarios()" class="btn"><span aria-hidden="true">◷</span> Criar horários de estudo</button>
-              <button onclick="showMetodos()" class="btn"><span aria-hidden="true">↗</span> Métodos para aprender</button>
-              <button onclick="showFinancas()" class="btn"><span aria-hidden="true">◇</span> Educação financeira</button>
-              <button onclick="showAutoconfianca()" class="btn"><span aria-hidden="true">♡</span> Autoconfiança e autoestima</button>
-            </div>
-            <button onclick="voltarMenu()" class="btn back-btn">Voltar</button>
-          </div>
-          <div class="menu-section hidden" id="horariosMenu">
-            <h2>Em que período estás livre para estudar?</h2>
-            <div class="input-group">
-              <input type="text" id="periodoInput" placeholder="Escreve: manhã, tarde ou noite" />
-              <button onclick="gerarHorario()" class="btn primary">Gerar horário</button>
-            </div>
-            <div id="horarioResultado" class="result-box"></div>
-            <button onclick="voltarCapacidades()" class="btn back-btn">Voltar</button>
-          </div>
-          <div class="menu-section hidden" id="metodosMenu">
-            <h2>Métodos para aprender</h2>
-            <div class="button-grid">
-              <button onclick="mostrarMetodo(1)" class="btn">Pomodoro</button>
-              <button onclick="mostrarMetodo(2)" class="btn">Feynman</button>
-              <button onclick="mostrarMetodo(3)" class="btn">Active Recall</button>
-              <button onclick="mostrarMetodo(4)" class="btn">Spaced Repetition</button>
-              <button onclick="mostrarMetodo(5)" class="btn">Interleaving</button>
-            </div>
-            <div id="metodoResultado" class="result-box"></div>
-            <button onclick="voltarCapacidades()" class="btn back-btn">Voltar</button>
-          </div>
-          <div class="menu-section hidden" id="financasMenu">
-            <h2>Educação financeira</h2>
-            <div id="financasConteudo" class="result-box"></div>
-            <button onclick="voltarCapacidades()" class="btn back-btn">Voltar</button>
-          </div>
-          <div class="menu-section hidden" id="autoconfiancaMenu">
-            <h2>Autoconfiança e autodisciplina</h2>
-            <div id="autoconfiancaConteudo" class="result-box"></div>
-            <button onclick="voltarCapacidades()" class="btn back-btn">Voltar</button>
-          </div>
-        </section>
-      </main>
-    </div>
-    <div class="account-overlay hidden" id="accountOverlay">
-      <section class="account-dialog" role="dialog" aria-modal="true" aria-labelledby="accountTitle">
-        <header class="account-dialog-heading">
-          <div><p class="eyebrow">A TUA CONTA</p><h2 id="accountTitle">Perfil e definições</h2></div>
-          <button class="icon-button" id="closeAccount" type="button" aria-label="Fechar perfil">×</button>
-        </header>
-        <div class="account-identity">
-          <p><strong>Email</strong><span id="profileEmail">A carregar…</span></p>
-          <p><strong>UID</strong><code id="profileUid">A carregar…</code></p>
-          <p><strong>Registado em</strong><span id="profileCreated">A carregar…</span></p>
-        </div>
-        <p class="account-message" id="accountMessage" role="status" aria-live="polite"></p>
-        <form class="account-form" id="profileNameForm">
-          <h3>Alterar nome</h3>
-          <label for="profileName">Nome completo</label>
-          <input id="profileName" name="full_name" type="text" minlength="2" maxlength="120" required />
-          <button class="btn primary" type="submit">Guardar nome</button>
+        <form class="auth-form" id="loginPanel" aria-labelledby="loginTab">
+          <h2>Bem-vindo de volta</h2>
+          <p class="auth-description">Inicia sessão para acederes ao teu espaço KING.</p>
+          <label for="loginEmail">Email
+            <input id="loginEmail" name="email" type="email" autocomplete="email" required maxlength="254" />
+          </label>
+          <label class="password-field" for="loginPassword">Senha
+            <input id="loginPassword" name="password" type="password" autocomplete="current-password" required />
+            <button class="password-toggle" type="button" data-toggle-password="loginPassword" aria-label="Mostrar senha">Mostrar</button>
+          </label>
+          <div class="form-row"><button class="text-button" id="showRecovery" type="button">Esqueci-me da senha</button></div>
+          <p class="auth-message" id="loginMessage" role="status" aria-live="polite"></p>
+          <button class="auth-submit" type="submit">Iniciar sessão</button>
         </form>
-        <form class="account-form" id="profileEmailForm">
-          <h3>Alterar email</h3>
-          <label for="newEmail">Novo email</label>
-          <input id="newEmail" name="email" type="email" autocomplete="email" required maxlength="254" />
-          <label for="emailCurrentPassword">Confirma a senha atual</label>
-          <input id="emailCurrentPassword" name="currentPassword" type="password" autocomplete="current-password" required />
-          <button class="btn secondary" type="submit">Atualizar email</button>
-        </form>
-        <form class="account-form" id="profilePasswordForm">
-          <h3>Alterar senha</h3>
-          <label for="passwordCurrentPassword">Senha atual</label>
-          <input id="passwordCurrentPassword" name="currentPassword" type="password" autocomplete="current-password" required />
-          <label for="newPassword">Nova senha</label>
-          <input id="newPassword" name="password" type="password" autocomplete="new-password" minlength="8" required />
-          <label for="confirmNewPassword">Confirmar nova senha</label>
-          <input id="confirmNewPassword" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" required />
+
+        <form class="auth-form hidden" id="signupPanel" aria-labelledby="signupTab">
+          <h2>Criar a tua conta</h2>
+          <p class="auth-description">Guarda as tuas conversas e materiais com segurança.</p>
+          <label for="signupName">Nome completo
+            <input id="signupName" name="name" type="text" autocomplete="name" required minlength="2" maxlength="120" />
+          </label>
+          <label for="signupEmail">Email
+            <input id="signupEmail" name="email" type="email" autocomplete="email" required maxlength="254" />
+          </label>
+          <label class="password-field" for="signupPassword">Senha
+            <input id="signupPassword" name="password" type="password" autocomplete="new-password" required minlength="8" />
+            <button class="password-toggle" type="button" data-toggle-password="signupPassword" aria-label="Mostrar senha">Mostrar</button>
+          </label>
           <p class="password-help">Mínimo de 8 caracteres, com pelo menos um número e um carácter especial.</p>
-          <button class="btn secondary" type="submit">Atualizar senha</button>
+          <p class="auth-message" id="signupMessage" role="status" aria-live="polite"></p>
+          <button class="auth-submit" type="submit">Criar conta</button>
         </form>
-        <button class="btn secondary" id="profileLogoutButton" type="button">Terminar sessão</button>
+
+        <form class="auth-form hidden" id="recoveryPanel" aria-labelledby="recoveryHeading">
+          <h2 id="recoveryHeading">Recuperar senha</h2>
+          <p class="auth-description">Enviaremos um link para o email associado à tua conta.</p>
+          <label for="recoveryEmail">Email
+            <input id="recoveryEmail" name="email" type="email" autocomplete="email" required maxlength="254" />
+          </label>
+          <p class="auth-message" id="recoveryMessage" role="status" aria-live="polite"></p>
+          <button class="auth-submit" type="submit">Enviar link</button>
+          <div class="form-row"><button class="text-button" id="backToLogin" type="button">Voltar ao início de sessão</button></div>
+        </form>
+
+        <form class="auth-form hidden" id="resetPanel" aria-labelledby="resetHeading">
+          <h2 id="resetHeading">Definir nova senha</h2>
+          <p class="auth-description">Escolhe uma senha nova para proteger a tua conta.</p>
+          <label class="password-field" for="resetPassword">Nova senha
+            <input id="resetPassword" name="password" type="password" autocomplete="new-password" required minlength="8" />
+            <button class="password-toggle" type="button" data-toggle-password="resetPassword" aria-label="Mostrar senha">Mostrar</button>
+          </label>
+          <label class="password-field" for="confirmPassword">Confirmar nova senha
+            <input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" required minlength="8" />
+            <button class="password-toggle" type="button" data-toggle-password="confirmPassword" aria-label="Mostrar senha">Mostrar</button>
+          </label>
+          <p class="password-help">Mínimo de 8 caracteres, com pelo menos um número e um carácter especial.</p>
+          <p class="auth-message" id="resetMessage" role="status" aria-live="polite"></p>
+          <button class="auth-submit" type="submit">Guardar nova senha</button>
+        </form>
       </section>
-    </div>
+    </main>
     <script src="/auth.js"></script>
-    <script src="/auth-cache.js"></script>
-    <script src="backend/king.js"></script>
-    <script src="/profile-ui.js"></script>
+    <script src="/pages/login.js"></script>
   </body>
 </html>

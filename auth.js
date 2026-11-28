@@ -216,7 +216,7 @@
       currentSession = null;
       localStorage.removeItem(SESSION_KEY);
       window.dispatchEvent(new CustomEvent('king:auth-state', { detail: { user: null } }));
-      window.location.replace('/pages/login.html');
+      window.location.replace('/');
     }
   }
 
@@ -227,7 +227,7 @@
       try {
         const isRecovery = await restoreRecoverySession();
         const session = await getSession();
-        if (session && !isRecovery) window.location.replace('/');
+        if (session && !isRecovery) window.location.replace('/app.html');
       } catch (error) {
         console.error('Não foi possível recuperar a sessão:', error?.message || error);
       }
@@ -237,7 +237,7 @@
     try {
       const session = await getSession();
       if (!session) {
-        window.location.replace('/pages/login.html');
+        window.location.replace('/');
         return;
       }
       root.classList.remove('auth-pending');
@@ -246,7 +246,7 @@
     } catch {
       currentSession = null;
       localStorage.removeItem(SESSION_KEY);
-      window.location.replace('/pages/login.html');
+      window.location.replace('/');
     }
   }
 
