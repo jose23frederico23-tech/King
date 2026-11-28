@@ -523,15 +523,6 @@ function serveStatic(request, response) {
 function iniciarServidor() {
   loadEnvFile();
 
-  const apiKey = (process.env.LordIA || process.env.GROQ_API_KEY || process.env.GROQ_API || '').trim();
-  if (!apiKey) {
-    throw new Error('Erro: defina LordIA ou GROQ_API_KEY no arquivo .env.');
-  }
-  const model = (process.env.GROQ_MODEL || 'openai/gpt-oss-20b').trim();
-  if (!model) {
-    throw new Error('Erro: GROQ_MODEL não pode ficar vazio.');
-  }
-
   const port = Number(process.env.PORT) || 3000;
   const allowedOrigins = getAllowedOrigins();
   const server = http.createServer((request, response) => {

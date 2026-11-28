@@ -92,17 +92,6 @@ module.exports = async function handler(req, res) {
       if (!ownedConversation) {
         return res.status(404).json({ error: 'A conversa não existe ou não te pertence.' });
       }
-      const messageQuery = new URLSearchParams({
-        conversation_id: `eq.${body.id}`,
-        select: 'id'
-      });
-      const deletedMessages = await supabaseRest(user, `messages?${messageQuery}`, {
-        method: 'DELETE'
-      });
-      if (!deletedMessages.response.ok) {
-        console.error('A eliminação das mensagens falhou com HTTP', deletedMessages.response.status);
-        return res.status(502).json({ error: 'Não foi possível eliminar as mensagens da conversa.' });
-      }
       const query = new URLSearchParams({
         id: `eq.${body.id}`,
         user_id: `eq.${user.id}`,

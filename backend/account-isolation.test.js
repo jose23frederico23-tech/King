@@ -104,6 +104,54 @@ test('a user cannot load messages from a conversation owned by another account',
   assert.equal(queriedPaths.length, 1);
 });
 
+test('deleting an owned conversation relies on the database message cascade', async () => {
+  const originalFetch = global.fetch;
+  const originalUrl = process.env.SUPABASE_URL;
+  const originalAnonKey = process.env.SUPABASE_ANON_KEY;
+  const calls = [];
+  const conversationId = '00000000-0000-4000-8000-000000000001';
+  global.fetch = async (url, options = {}) => {
+    const requestUrl = new URL(url);
+    calls.push({ path: requestUrl.pathname, method: options.method || 'GET' });
+    if (url.endsWith('/auth/v1/user')) {
+      return jsonResponse(200, { id: 'user-a', email: 'a@example.com' });
+    }
+    if (requestUrl.pathname.endsWith('/conversations') && options.method === 'DELETE') {
+      return jsonResponse(200, [{ id: conversationId }]);
+    }
+    if (requestUrl.pathname.endsWith('/conversations')) {
+      return jsonResponse(200, [{ id: conversationId, title: 'Private' }]);
+    }
+    return jsonResponse(403, { message: 'Unexpected request' });
+  };
+  process.env.SUPABASE_URL = 'https://unit-test.supabase.co';
+  process.env.SUPABASE_ANON_KEY = 'test-anon-key';
+
+  let response;
+  try {
+    response = createResponse();
+    await conversationsHandler({
+      method: 'DELETE',
+      headers: { authorization: 'Bearer token-a' },
+      body: { id: conversationId }
+    }, response);
+  } finally {
+    global.fetch = originalFetch;
+    if (originalUrl === undefined) delete process.env.SUPABASE_URL;
+    else process.env.SUPABASE_URL = originalUrl;
+    if (originalAnonKey === undefined) delete process.env.SUPABASE_ANON_KEY;
+    else process.env.SUPABASE_ANON_KEY = originalAnonKey;
+  }
+
+  assert.equal(response.statusCode, 200);
+  assert.deepEqual(response.body, { success: true });
+  assert.deepEqual(calls, [
+    { path: '/auth/v1/user', method: 'GET' },
+    { path: '/rest/v1/conversations', method: 'GET' },
+    { path: '/rest/v1/conversations', method: 'DELETE' }
+  ]);
+});
+
 test('assistant messages use the backend service key only after checking conversation ownership', async () => {
   const originalFetch = global.fetch;
   const originalUrl = process.env.SUPABASE_URL;
