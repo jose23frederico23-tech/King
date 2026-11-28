@@ -107,6 +107,31 @@ test('assessment generation encrypts answer keys, withholds them, and allocates 
   }
 });
 
+test('objective questions ignore unused rubric content from the model', async () => {
+  const originalFetch = global.fetch;
+  const questions = Array.from({ length: 5 }, (_, index) => ({
+    ...createQuestion(index + 1),
+    rubric: [{ criterion: 'Critério não aplicável', weight: 1 }]
+  }));
+  global.fetch = mockGroq({ questions });
+  try {
+    const generated = await generateStudySession({
+      subject: 'Matemática',
+      topic: 'Frações equivalentes',
+      academicLevel: 'Ensino Primário',
+      difficulty: 'easy',
+      count: 5,
+      questionTypes: ['multiple_choice'],
+      sourceText: ''
+    }, 'exercise', 'test-secret', 'test-model');
+
+    assert.equal(generated.questions.length, 5);
+    assert.equal(JSON.stringify(generated).includes('Critério não aplicável'), false);
+  } finally {
+    global.fetch = originalFetch;
+  }
+});
+
 test('exercise learning mode grades open answers by rubric and awards partial credit', async () => {
   const originalFetch = global.fetch;
   global.fetch = async (_url, options) => {
