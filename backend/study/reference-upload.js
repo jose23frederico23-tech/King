@@ -1,5 +1,6 @@
 const path = require('node:path');
 const Busboy = require('busboy');
+require('@napi-rs/canvas');
 const mammoth = require('mammoth');
 const { PDFParse } = require('pdf-parse');
 const { allowStudyRequest } = require('./rate-limit');
